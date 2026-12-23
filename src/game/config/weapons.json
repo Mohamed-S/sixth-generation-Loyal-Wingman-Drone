@@ -1,0 +1,92 @@
+{
+  "cannon": {
+    "rate": 20,
+    "speed": 1100,
+    "damage": 5,
+    "life": 1.3,
+    "spread": 0.004,
+    "ammo": 500,
+    "regen": 24,
+    "assistDeg": 4.5
+  },
+  "aam": {
+    "damage": 60,
+    "speed": 560,
+    "accel": 420,
+    "turnRate": 2.6,
+    "life": 9,
+    "proximity": 15,
+    "range": 3200,
+    "lockCone": 32,
+    "lockTime": 0.8,
+    "cooldown": 0.6,
+    "ammo": 6,
+    "regen": 8
+  },
+  "asm": {
+    "damage": 340,
+    "speed": 330,
+    "accel": 220,
+    "turnRate": 1.4,
+    "life": 24,
+    "proximity": 5,
+    "range": 4000,
+    "lockCone": 30,
+    "lockTime": 1.2,
+    "cooldown": 1.0,
+    "ammo": 4,
+    "regen": 12,
+    "skimAltitude": 14
+  },
+  "bomb": {
+    "damage": 430,
+    "speed": 340,
+    "accel": 0,
+    "turnRate": 1.2,
+    "life": 30,
+    "proximity": 5,
+    "range": 2100,
+    "cooldown": 1.0,
+    "ammo": 4,
+    "regen": 18,
+    "minAltitude": 150
+  },
+  "flare": {
+    "burst": 8,
+    "decoyChance": 0.8,
+    "cooldown": 0.8,
+    "ammo": 10,
+    "regen": 7
+  },
+  "sam": {
+    "damage": 20,
+    "speed": 400,
+    "accel": 260,
+    "turnRate": 1.05,
+    "life": 15,
+    "proximity": 13
+  },
+  "enemyAam": {
+    "damage": 20,
+    "speed": 440,
+    "accel": 320,
+    "turnRate": 1.6,
+    "life": 9,
+    "proximity": 12
+  },
+  "enemyGun": {
+    "rate": 9,
+    "speed": 900,
+    "damage": 2.4,
+    "life": 1.1,
+    "spread": 0.034
+  },
+  "ciws": {
+    "rate": 16,
+    "speed": 900,
+    "damage": 1.1,
+    "range": 1300,
+    "burst": 1.1,
+    "pause": 1.3
+  }
+}

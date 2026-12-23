@@ -1,0 +1,48 @@
+{
+  "player": {
+    "name": "WRAITH",
+    "model": "XF-63 Wraith",
+    "hp": 100,
+    "radius": 9,
+    "stallSpeed": 72,
+    "cornerSpeed": 170,
+    "thrust": 46,
+    "abThrust": 40,
+    "dragK": 0.00068,
+    "brakeDrag": 22,
+    "maxPitchRate": 1.2,
+    "maxRollRate": 2.9,
+    "maxYawRate": 0.45,
+    "bankTurnRate": 0.72,
+    "response": 5.5,
+    "ceiling": 4200
+  },
+  "wingman": {
+    "name": "SHADE",
+    "model": "MQ-77 Shade",
+    "count": 5,
+    "hp": 70,
+    "radius": 7,
+    "maxSpeed": 390,
+    "minSpeed": 100,
+    "turnRate": 1.25,
+    "accel": 70,
+    "aam": 2,
+    "asm": 1,
+    "reload": 24,
+    "aamDamage": 32,
+    "asmDamage": 170,
+    "fireDelay": 4,
+    "fireCooldown": 9
+  },
+  "interceptor": {
+    "name": "KITE",
+    "model": "Red Kite",
+    "hp": 55,
+    "radius": 10,
+    "maxSpeed": 275,
+    "minSpeed": 130,
+    "turnRate": 0.8,
+    "accel": 45
+  }
+}

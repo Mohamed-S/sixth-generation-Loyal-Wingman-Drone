@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Landscape phones: very little height to work with. */
+@custom-variant short (@media (max-height: 520px));
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #020617;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}

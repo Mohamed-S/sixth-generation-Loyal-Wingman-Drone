@@ -1,0 +1,289 @@
+{
+  "difficulty": {
+    "rookie": {
+      "label": "Rookie",
+      "blurb": "Gentler enemies. Score x0.75",
+      "enemyDamage": 0.55,
+      "skill": -0.2,
+      "ciws": 0.6,
+      "sam": 1.5,
+      "score": 0.75
+    },
+    "veteran": {
+      "label": "Veteran",
+      "blurb": "The intended fight. Score x1",
+      "enemyDamage": 1,
+      "skill": 0,
+      "ciws": 1,
+      "sam": 1,
+      "score": 1
+    },
+    "ace": {
+      "label": "Ace",
+      "blurb": "Sharp and lethal. Score x1.5",
+      "enemyDamage": 1.35,
+      "skill": 0.2,
+      "ciws": 1.25,
+      "sam": 0.75,
+      "score": 1.5
+    }
+  },
+  "levels": [
+    {
+      "id": 1,
+      "name": "Cold Open",
+      "brief": "Six hostile interceptors are probing the exclusion zone. Learn your aircraft, lock them up and clear the sky.",
+      "radio": "Wraith, bandits ahead. Weapons free.",
+      "timeOfDay": "day",
+      "fleet": [],
+      "objectives": [
+        {
+          "type": "air",
+          "count": 6,
+          "label": "Shoot down interceptors"
+        }
+      ],
+      "airborne": 2,
+      "reserve": 4,
+      "launchInterval": 10,
+      "maxAirborne": 3,
+      "aiSkill": 0.15,
+      "missileCooldown": 14,
+      "samInterval": 0,
+      "maxSams": 0,
+      "ciwsAccuracy": 0,
+      "radarRange": 0,
+      "enemyDamage": 0.8,
+      "par": 6500,
+      "parTime": 180
+    },
+    {
+      "id": 2,
+      "name": "Silent Witness",
+      "brief": "Stealth reconnaissance pass at golden hour. Fly low and throttle back to stay off fleet radar, then hold three warships inside your forward sights within 1.8 km to capture optical scans.",
+      "radio": "Ingress hot, Wraith. Stay low, ease the throttle, and log three hulls.",
+      "timeOfDay": "golden",
+      "fleet": [
+        "carrier",
+        "destroyer",
+        "frigate",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "scan",
+          "count": 3,
+          "label": "Scan ships (hold them ahead)"
+        }
+      ],
+      "airborne": 1,
+      "reserve": 2,
+      "launchInterval": 35,
+      "maxAirborne": 3,
+      "aiSkill": 0.2,
+      "missileCooldown": 14,
+      "samInterval": 11,
+      "maxSams": 2,
+      "ciwsAccuracy": 0.22,
+      "radarRange": 3600,
+      "enemyDamage": 0.8,
+      "par": 6200,
+      "parTime": 200
+    },
+    {
+      "id": 3,
+      "name": "Blind the Eyes",
+      "brief": "A picket line screens the carrier. Destroy the radar masts on two ships with anti-ship missiles or bombs.",
+      "radio": "Take out two picket radars. Blind them.",
+      "timeOfDay": "day",
+      "fleet": [
+        "destroyer",
+        "frigate",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "zone",
+          "zone": "radar",
+          "count": 2,
+          "label": "Destroy ship radars"
+        }
+      ],
+      "airborne": 2,
+      "reserve": 2,
+      "launchInterval": 30,
+      "maxAirborne": 3,
+      "aiSkill": 0.3,
+      "missileCooldown": 12,
+      "samInterval": 12,
+      "maxSams": 1,
+      "ciwsAccuracy": 0.28,
+      "radarRange": 3600,
+      "enemyDamage": 0.9,
+      "par": 6200,
+      "parTime": 240
+    },
+    {
+      "id": 4,
+      "name": "Screen Breaker",
+      "brief": "Open a corridor to the carrier by sinking both escort frigates. Salvo your missiles to overwhelm point defenses.",
+      "radio": "Sink both frigates. Saturate their guns.",
+      "timeOfDay": "golden",
+      "fleet": [
+        "carrier",
+        "destroyer",
+        "frigate",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "sink",
+          "ships": [
+            "frigate"
+          ],
+          "count": 2,
+          "label": "Sink escort frigates"
+        }
+      ],
+      "airborne": 2,
+      "reserve": 4,
+      "launchInterval": 28,
+      "maxAirborne": 4,
+      "aiSkill": 0.4,
+      "missileCooldown": 11,
+      "samInterval": 11,
+      "maxSams": 2,
+      "ciwsAccuracy": 0.3,
+      "radarRange": 4000,
+      "enemyDamage": 1,
+      "par": 9000,
+      "parTime": 300
+    },
+    {
+      "id": 5,
+      "name": "Scramble",
+      "brief": "The carrier is launching everything. Crater the flight deck to stop the launches and thin out the fighters.",
+      "radio": "Deck is hot. Crater it and splash five.",
+      "timeOfDay": "dusk",
+      "fleet": [
+        "carrier",
+        "destroyer",
+        "destroyer",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "zone",
+          "zone": "deck",
+          "ship": "carrier",
+          "count": 1,
+          "label": "Destroy the flight deck"
+        },
+        {
+          "type": "air",
+          "count": 6,
+          "label": "Shoot down interceptors"
+        }
+      ],
+      "airborne": 3,
+      "reserve": 7,
+      "launchInterval": 14,
+      "maxAirborne": 5,
+      "aiSkill": 0.5,
+      "missileCooldown": 12,
+      "samInterval": 11,
+      "maxSams": 2,
+      "ciwsAccuracy": 0.32,
+      "radarRange": 4200,
+      "enemyDamage": 1,
+      "par": 9500,
+      "parTime": 300
+    },
+    {
+      "id": 6,
+      "name": "Night Talon",
+      "brief": "Night strike. Cripple the carrier: destroy its radar, hangar and engines before the fleet can respond.",
+      "radio": "Lights out. Radar, hangar, engines. Go.",
+      "timeOfDay": "night",
+      "fleet": [
+        "carrier",
+        "destroyer",
+        "destroyer",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "zone",
+          "zone": "radar",
+          "ship": "carrier",
+          "count": 1,
+          "label": "Destroy carrier radar"
+        },
+        {
+          "type": "zone",
+          "zone": "hangar",
+          "ship": "carrier",
+          "count": 1,
+          "label": "Destroy carrier hangar"
+        },
+        {
+          "type": "zone",
+          "zone": "engines",
+          "ship": "carrier",
+          "count": 1,
+          "label": "Destroy carrier engines"
+        }
+      ],
+      "airborne": 2,
+      "reserve": 4,
+      "launchInterval": 24,
+      "maxAirborne": 5,
+      "aiSkill": 0.6,
+      "missileCooldown": 11,
+      "samInterval": 11,
+      "maxSams": 2,
+      "ciwsAccuracy": 0.33,
+      "radarRange": 4500,
+      "enemyDamage": 1.1,
+      "par": 9500,
+      "parTime": 320
+    },
+    {
+      "id": 7,
+      "name": "Final Strike",
+      "brief": "The whole group is at battle stations. Send the carrier TIANLONG to the bottom.",
+      "radio": "This is it, Wraith. Sink the Tianlong.",
+      "timeOfDay": "dusk",
+      "fleet": [
+        "carrier",
+        "destroyer",
+        "destroyer",
+        "frigate",
+        "frigate"
+      ],
+      "objectives": [
+        {
+          "type": "sink",
+          "ships": [
+            "carrier"
+          ],
+          "count": 1,
+          "label": "Sink the carrier"
+        }
+      ],
+      "airborne": 3,
+      "reserve": 8,
+      "launchInterval": 18,
+      "maxAirborne": 5,
+      "aiSkill": 0.7,
+      "missileCooldown": 10,
+      "samInterval": 11,
+      "maxSams": 2,
+      "ciwsAccuracy": 0.36,
+      "radarRange": 4800,
+      "enemyDamage": 1,
+      "par": 14000,
+      "parTime": 420
+    }
+  ]
+}
