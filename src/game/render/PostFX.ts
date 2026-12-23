@@ -63,6 +63,12 @@ export class PostFX {
     this.composer.setSize(width, height);
   }
 
+  setBloom(strength: number, radius: number, threshold: number) {
+    this.bloom.strength = strength;
+    this.bloom.radius = radius;
+    this.bloom.threshold = threshold;
+  }
+
   render(damage: number, speed: number) {
     this.grade.uniforms.uDamage.value = damage;
     this.grade.uniforms.uSpeed.value = speed;

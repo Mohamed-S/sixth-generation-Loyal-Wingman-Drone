@@ -90,6 +90,8 @@ export class Ship {
   scan = 0;
   scanned = false;
   smokeTimer = 0;
+  customRoll: number | null = null;
+  customHeave: number | null = null;
 
   constructor(
     readonly classId: ShipClassId,

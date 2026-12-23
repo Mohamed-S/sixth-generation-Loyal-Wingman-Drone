@@ -134,7 +134,7 @@ export class Wingmen {
           }
           if (!target) w.state = "escort";
         }
-        if (w.state === "escort") target = this.nearbyThreat(index, 2600);
+        if (w.state === "escort") target = this.nearbyThreat(index, world.level.aiBattle ? 6500 : 2600);
         if (target) this.engage(w, target, dt);
         else {
           w.engaged = 0;

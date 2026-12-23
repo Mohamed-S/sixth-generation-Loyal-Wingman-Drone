@@ -8,6 +8,7 @@ import { Defense } from "./systems/Defense";
 import { Interceptors } from "./systems/Interceptors";
 import { Mission } from "./systems/Mission";
 import { Naval } from "./systems/Naval";
+import { PhantomTideDirector } from "./systems/PhantomTide";
 import { Player } from "./systems/Player";
 import { Vfx } from "./systems/Vfx";
 import { Weapons } from "./systems/Weapons";
@@ -43,6 +44,7 @@ export class World {
   readonly interceptors: Interceptors;
   readonly defense: Defense;
   readonly mission: Mission;
+  readonly phantom: PhantomTideDirector | null;
   readonly friendlies: Aircraft[];
   /** Set once the fleet knows it is under attack. */
   alerted = false;
@@ -63,6 +65,7 @@ export class World {
     this.interceptors = new Interceptors(this);
     this.defense = new Defense(this);
     this.mission = new Mission(this);
+    this.phantom = this.level.phantomTide ? new PhantomTideDirector(this) : null;
   }
 
   get ships() {
@@ -91,6 +94,12 @@ export class World {
     this.queued = [];
 
     this.naval.update(dt);
+    if (this.phantom) {
+      this.phantom.update(dt);
+      this.weapons.update(dt * this.phantom.timeScale * this.phantom.speedMultiplier);
+      this.vfx.update(dt * this.phantom.timeScale * this.phantom.speedMultiplier);
+      return;
+    }
     this.player.update(dt, input, actions);
     this.wingmen.update(dt);
     this.interceptors.update(dt);
@@ -147,10 +156,17 @@ export class World {
         this.events.emit("radio", { from: attacker.name, text: "Splash one!", tone: "good" });
       }
     } else if (isPlayer) {
-      this.mission.fail();
-      this.events.emit("radio", { from: "OVERLORD", text: "Wraith is down!", tone: "warn" });
+      if (!this.level.aiBattle || this.wingmen.aliveCount === 0) {
+        this.mission.fail();
+        this.events.emit("radio", { from: "OVERLORD", text: "Wraith is down!", tone: "warn" });
+      } else {
+        this.events.emit("radio", { from: "OVERLORD", text: "Wraith is down — Ghost Bat drones fighting on!", tone: "warn" });
+      }
     } else {
       this.events.emit("radio", { from: "OVERLORD", text: `${plane.name} is down.`, tone: "warn" });
+      if (this.level.aiBattle && !this.player.plane.alive && this.wingmen.aliveCount === 0) {
+        this.mission.fail();
+      }
     }
   }
 
@@ -182,6 +198,7 @@ export class World {
   }
 
   dispose() {
+    this.phantom?.dispose();
     this.weapons.dispose();
     this.naval.dispose();
     this.player.dispose();

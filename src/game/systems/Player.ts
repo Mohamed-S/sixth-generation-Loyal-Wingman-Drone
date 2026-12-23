@@ -65,20 +65,50 @@ export class Player {
     const cfg = AIRCRAFT.player;
     this.plane = new Aircraft(cfg.name, "friendly", cfg.radius, cfg.hp, world.options.aircraft.player());
     const isScan = world.options.mode === "mission" && world.level.objectives.some((o) => o.type === "scan");
+    const isRadarStrike =
+      world.options.mode === "mission" &&
+      !world.level.fleet.includes("carrier") &&
+      world.level.objectives.some((o) => o.type === "zone" && o.zone === "radar");
+    const isEscortStrike =
+      world.options.mode === "mission" &&
+      world.level.objectives.some((o) => o.type === "sink" && !o.ships.includes("carrier"));
+    const isDeckStrike =
+      world.options.mode === "mission" &&
+      world.level.objectives.some((o) => o.type === "zone" && o.zone === "deck");
+    const isCrippleStrike =
+      world.options.mode === "mission" &&
+      world.level.objectives.some((o) => o.type === "zone" && o.zone === "hangar") &&
+      world.level.objectives.some((o) => o.type === "zone" && o.zone === "engines");
+    const isCarrierSink =
+      world.options.mode === "mission" &&
+      world.level.objectives.some((o) => o.type === "sink" && o.ships.includes("carrier"));
+    const isAiBattle = !!world.level.aiBattle;
     const start =
       world.options.mode === "attract"
         ? new Vector3(1500, 240, 900)
-        : isScan
-          ? new Vector3(0, 260, 2400)
-          : new Vector3(0, 650, 6800);
+        : isAiBattle
+          ? new Vector3(0, 420, 2600)
+          : isScan
+            ? new Vector3(0, 260, 2400)
+            : isRadarStrike
+              ? new Vector3(0, 480, 3200)
+              : isEscortStrike
+                ? new Vector3(0, 420, 3800)
+                : isDeckStrike
+                  ? new Vector3(0, 520, 4100)
+                  : isCrippleStrike
+                    ? new Vector3(0, 320, 4400)
+                    : isCarrierSink
+                      ? new Vector3(0, 560, 4700)
+                      : new Vector3(0, 650, 6800);
     this.plane.position.copy(start);
     this.plane.quaternion.identity();
     this.flight = createFlightState(
       this.plane.position,
       this.plane.quaternion,
       this.plane.velocity,
-      isScan ? 205 : 235,
-      isScan ? 0.6 : 0.75,
+      isScan ? 205 : isCrippleStrike ? 210 : isAiBattle ? 265 : 235,
+      isScan ? 0.6 : isCrippleStrike ? 0.62 : isAiBattle ? 0.9 : 0.75,
     );
     this.plane.savePrevious();
     this.plane.model.group.add(this.cockpit.group);
@@ -101,12 +131,14 @@ export class Player {
   update(dt: number, input: InputFrame, actions: Action[]) {
     if (!this.plane.alive) return;
     this.repair(dt);
-    this.fly(dt, input);
+    const effective = this.world.level.aiBattle ? this.aiAutopilot(dt) : input;
+    this.fly(dt, effective);
     if (!this.plane.alive) return;
     this.updateStores(dt);
     this.updateTargeting(dt);
-    this.updateGun(dt, input.gun);
+    this.updateGun(dt, effective.gun);
 
+    if (this.world.level.aiBattle) return;
     for (const action of actions) {
       if (action === "missile") this.fireMissile();
       else if (action === "bomb") this.dropBomb();
@@ -152,7 +184,7 @@ export class Player {
 
     const terrain = terrainHeight(p.x, p.z);
     const ground = Math.max(0, terrain);
-    const attract = world.options.mode === "attract";
+    const attract = world.options.mode === "attract" || !!world.level.aiBattle;
     const assists = { autoLevel: world.options.assist || attract, autoGcas: world.options.autoGcas || attract };
     stepFlight(flight, controls, AIRCRAFT.player, dt, assists, ground);
     this.pullUp = flight.velocity.y < -18 && (p.y - ground) / -flight.velocity.y < 3.6;
@@ -228,7 +260,79 @@ export class Player {
       if (ship.sunk) continue;
       for (const zone of ship.zones) if (zone.state.hp > 0) consider({ kind: "zone", ship, zone });
     }
+    if (this.world.level.aiBattle && this.target?.kind === "zone") {
+      // Keep the 6th-gen autopilot focused strictly on the 10 carrier-launched 5th-gen fighters.
+      const air = list.find((c) => c.target.kind === "air");
+      if (air) return [air, ...list.filter((c) => c !== air)];
+    }
     return list.sort((a, b) => a.score - b.score);
+  }
+
+  /** Autonomous dogfight brain for the 6th-gen XF-63 Wraith during Mission 8 AI Fleet Battle. */
+  private aiAutopilot(dt: number): InputFrame {
+    const { world, plane, flight } = this;
+    const p = plane.position;
+    const fwd = forwardOf(plane.quaternion, this.fwd);
+    const frame: InputFrame = { pitch: 0, roll: 0, yaw: 0, throttleDelta: 0, afterburner: false, brake: false, gun: false };
+
+    // Always prefer nearest living enemy 5th-gen fighter.
+    const enemies = world.hostiles.filter((h) => h.alive);
+    if (enemies.length) {
+      enemies.sort((a, b) => a.position.distanceToSquared(p) - b.position.distanceToSquared(p));
+      if (!this.target || this.target.kind !== "air" || !this.target.plane.alive) {
+        this.setTarget({ kind: "air", plane: enemies[0] });
+      }
+      // Periodically command the 5 Ghost Bat drones onto live fighters.
+      if (world.wingmen.planes.some((w) => w.alive && w.state === "escort" && !w.assigned) && dt > 0) {
+        if (Math.random() < dt * 0.6) world.wingmen.command("attack");
+      }
+    }
+
+    // Missile defense: flare + hard break turn.
+    const incoming = world.weapons.nearestIncoming(plane);
+    if (incoming < 900 && this.stores.flare.ammo > 0 && this.stores.flare.cooldown <= 0) {
+      this.releaseFlares();
+    }
+
+    const goal = this.tmp;
+    const carrier = world.ships[0];
+    if (incoming < 850) {
+      // Dramatic high-G break weave away from incoming missile.
+      goal.set(-fwd.z, 0.25, fwd.x).normalize().multiplyScalar(800).add(p);
+      frame.afterburner = true;
+    } else if (this.target?.kind === "air" && this.target.plane.alive) {
+      const e = this.target.plane;
+      const dist = p.distanceTo(e.position);
+      const relative = this.tmp2.copy(e.velocity).sub(plane.velocity);
+      leadPoint(p, e.position, relative, WEAPONS.cannon.speed, goal);
+      const angle = angleBetween(fwd, this.tmp2.subVectors(goal, p));
+      frame.afterburner = dist > 950;
+      frame.brake = dist < 240 && angle > 35 * DEG;
+      if (dist < 1050 && angle < 9 * DEG && this.gunAmmo > 10) frame.gun = true;
+      if (this.lock >= 1 && this.stores.aam.ammo > 0 && this.stores.aam.cooldown <= 0 && dist > 320 && dist < 3100) {
+        this.fireMissile();
+      }
+    } else {
+      // Orbit overhead the carrier waiting for the next catapult launch.
+      const center = carrier?.position ?? this.tmp2.set(0, 0, -1900);
+      const angle = world.time * 0.28;
+      goal.set(center.x + Math.cos(angle) * 1400, 620, center.z + Math.sin(angle) * 1400);
+    }
+
+    // Keep safely over the sea and within the battle box around the fleet.
+    const to = this.tmp2.subVectors(goal, p);
+    const flatDist = Math.hypot(to.x, to.z) || 1;
+    const desiredHeading = Math.atan2(to.x, -to.z);
+    const curHeading = Math.atan2(fwd.x, -fwd.z);
+    let headingErr = desiredHeading - curHeading;
+    headingErr = Math.atan2(Math.sin(headingErr), Math.cos(headingErr));
+    frame.roll = clamp(headingErr * 2.2, -1, 1);
+    frame.yaw = clamp(headingErr * 0.6, -1, 1);
+
+    const desiredPitch = p.y < 180 ? 0.45 : clamp(Math.atan2(to.y, flatDist) - Math.asin(clamp(fwd.y, -1, 1)), -0.9, 0.9);
+    frame.pitch = clamp(desiredPitch * 2.0, -1, 1);
+    if (flight.speed < 190) frame.afterburner = true;
+    return frame;
   }
 
   private setTarget(target: Target | null) {

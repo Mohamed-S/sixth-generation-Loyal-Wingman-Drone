@@ -195,6 +195,37 @@ export class Environment {
     pmrem.dispose();
   }
 
+  /** Smoothly transition sky, fog, and lighting from golden hour to blood-orange dusk (0..1). */
+  setSunsetBlend(t: number) {
+    const a = PRESETS.golden;
+    const b = PRESETS.dusk;
+    const u = this.uniforms;
+    const mixHex = (h1: number, h2: number, target: Color) => {
+      const r1 = (h1 >> 16) & 255;
+      const g1 = (h1 >> 8) & 255;
+      const b1 = h1 & 255;
+      const r2 = (h2 >> 16) & 255;
+      const g2 = (h2 >> 8) & 255;
+      const b2 = h2 & 255;
+      target.setRGB((r1 + (r2 - r1) * t) / 255, (g1 + (g2 - g1) * t) / 255, (b1 + (b2 - b1) * t) / 255);
+    };
+    mixHex(a.zenith, b.zenith, u.uZenith.value);
+    mixHex(a.horizon, b.horizon, u.uHorizon.value);
+    mixHex(a.sun, b.sun, u.uSunColor.value);
+    mixHex(a.cloudLit, b.cloudLit, u.uCloudLit.value);
+    mixHex(a.cloudShade, b.cloudShade, u.uCloudShade.value);
+    mixHex(a.deep, b.deep, u.uDeep.value);
+    mixHex(a.shallow, b.shallow, u.uShallow.value);
+    const el = (a.elevation + (b.elevation - a.elevation) * t) * DEG;
+    const az = (a.azimuth + (b.azimuth - a.azimuth) * t) * DEG;
+    u.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    u.uStars.value = a.stars + (b.stars - a.stars) * t;
+    this.sun.color.copy(u.uSunColor.value);
+    this.sun.intensity = a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t;
+    this.sun.position.copy(u.uSunDir.value).multiplyScalar(1000);
+    this.fog.color.copy(u.uHorizon.value);
+  }
+
   update(camera: Camera, time: number) {
     this.sky.position.copy(camera.position);
     this.uniforms.uTime.value = time;

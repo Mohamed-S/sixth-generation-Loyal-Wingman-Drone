@@ -5,7 +5,9 @@
 export class Loop {
   private raf = 0;
   private last = 0;
+  private lastRender = 0;
   private acc = 0;
+  maxFps: number | null = null;
 
   constructor(
     private readonly step: number,
@@ -16,6 +18,7 @@ export class Loop {
   start() {
     if (this.raf) return;
     this.last = performance.now();
+    this.lastRender = this.last;
     this.acc = 0;
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -27,8 +30,13 @@ export class Loop {
 
   private tick = (now: number) => {
     this.raf = requestAnimationFrame(this.tick);
+    if (this.maxFps && this.maxFps > 0) {
+      const minMs = 1000 / this.maxFps - 1.5;
+      if (now - this.lastRender < minMs) return;
+    }
     const frameDt = Math.min(Math.max((now - this.last) / 1000, 0), 0.1);
     this.last = now;
+    this.lastRender = now;
     this.acc += frameDt;
     let steps = 0;
     while (this.acc >= this.step && steps < 5) {

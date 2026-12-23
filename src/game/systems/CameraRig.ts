@@ -130,6 +130,32 @@ export class CameraRig {
     }
   }
 
+  /** Smooth cinematic camera for watching AI-piloted aircraft or carrier deck launches. */
+  updateSpectator(
+    dt: number,
+    position: Vector3,
+    quaternion: Quaternion,
+    obstacles: CameraObstacle[],
+    lookAtPoint?: Vector3,
+    distance = 32,
+    height = 7.5,
+  ) {
+    const camera = this.camera;
+    this.smoothed.slerp(quaternion, 1 - Math.exp(-dt * 4.5));
+    this.v.set(0, height, distance).applyQuaternion(this.smoothed).add(position);
+    camera.position.lerp(this.v, 1 - Math.exp(-dt * 5.5));
+    this.avoid(obstacles);
+    if (lookAtPoint) this.look.lerp(lookAtPoint, 1 - Math.exp(-dt * 5.5));
+    else {
+      forwardOf(this.smoothed, this.look).multiplyScalar(90).add(position);
+      this.look.y += 2;
+    }
+    camera.up.lerp(UP, 1 - Math.exp(-dt * 4)).normalize();
+    camera.lookAt(this.look);
+    this.setFov(62, dt);
+    if (this.shake > 0.002) this.shake *= Math.exp(-dt * 7);
+  }
+
   /** Keep the camera above the sea and outside ship geometry. */
   private avoid(obstacles: CameraObstacle[]) {
     const p = this.camera.position;

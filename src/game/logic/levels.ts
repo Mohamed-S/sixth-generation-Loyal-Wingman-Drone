@@ -87,3 +87,57 @@ export const ATTRACT: LevelConfig = {
   timeOfDay: "golden",
   fleet: ["carrier", "destroyer", "frigate", "frigate"],
 };
+
+export const AI_BATTLE_LEVEL: LevelConfig = {
+  id: 8,
+  name: "AI Fleet Battle",
+  brief:
+    "Fully autonomous AI showcase. Watch the 6th-gen XF-63 Wraith lead five Loyal Wingman drones against ten 5th-gen fighters launching rapidly off the aircraft carrier TIANLONG.",
+  radio: "All aircraft under full AI combat control. Ten carrier fighters launching — enjoy the battle.",
+  timeOfDay: "golden",
+  fleet: ["carrier", "destroyer", "destroyer", "frigate", "frigate"],
+  objectives: [{ type: "air", count: 10, label: "Carrier fighters shot down" }],
+  airborne: 0,
+  reserve: 10,
+  launchInterval: 2.2,
+  maxAirborne: 10,
+  aiSkill: 0.72,
+  missileCooldown: 9.5,
+  samInterval: 11,
+  maxSams: 2,
+  ciwsAccuracy: 0.32,
+  radarRange: 4400,
+  enemyDamage: 0.85,
+  par: 12000,
+  parTime: 240,
+  aiBattle: true,
+};
+
+export const PHANTOM_TIDE_LEVEL: LevelConfig = {
+  id: 9,
+  name: "Phantom Tide",
+  brief:
+    "Zero-player AI-vs-AI showcase (2038). Watch APEX-AI (F/X-27 APEX-1 + 5 specialized TALON loyal wingmen) duel DRAGON-AI (Type 003 carrier HAI FENG, 4 multistatic escorts, and 10 J-35 fighters led by ace LONG YA) across six dynamic phases with branching outcomes.",
+  radio: "RESTRICTED WATERS — 2038. Both forces under autonomous AI command.",
+  timeOfDay: "golden",
+  fleet: ["carrier", "destroyer", "destroyer", "frigate", "frigate"],
+  objectives: [
+    { type: "air", count: 10, label: "Dragon Wing (J-35)" },
+    { type: "sink", ships: ["carrier"], count: 1, label: "Disable HAI FENG" },
+  ],
+  airborne: 4,
+  reserve: 6,
+  launchInterval: 2.2,
+  maxAirborne: 10,
+  aiSkill: 0.78,
+  missileCooldown: 8.5,
+  samInterval: 10,
+  maxSams: 3,
+  ciwsAccuracy: 0.4,
+  radarRange: 4800,
+  enemyDamage: 0.9,
+  par: 18000,
+  parTime: 180,
+  aiBattle: true,
+  phantomTide: true,
+};

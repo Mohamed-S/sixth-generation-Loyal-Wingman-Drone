@@ -58,6 +58,11 @@ export class Mission {
     this.airKills++;
     for (const o of this.objectives) if (o.def.type === "air") o.progress++;
     this.addScore("FIGHTER DOWN", POINTS.interceptor, byPlayer);
+    const airObj = this.objectives.find((o) => o.def.type === "air");
+    const deckObj = this.objectives.find((o) => o.def.type === "zone" && o.def.zone === "deck");
+    if (airObj && deckObj && this.isDone(airObj) && !this.isDone(deckObj) && airObj.progress === airObj.def.count) {
+      this.world.events.emit("radio", { from: "OVERLORD", text: "Fighters down! Crater the carrier deck to finish this.", tone: "good" });
+    }
   }
 
   private countZone(ship: Ship, zone: ZoneType) {
@@ -66,10 +71,77 @@ export class Mission {
     }
   }
 
+  get isRadarMission() {
+    return this.objectives.some((o) => o.def.type === "zone" && o.def.zone === "radar");
+  }
+
+  get isDeckStrikeMission() {
+    return this.objectives.some((o) => o.def.type === "zone" && o.def.zone === "deck");
+  }
+
+  get isCrippleMission() {
+    return (
+      this.objectives.some((o) => o.def.type === "zone" && o.def.zone === "hangar") &&
+      this.objectives.some((o) => o.def.type === "zone" && o.def.zone === "engines")
+    );
+  }
+
+  get isCarrierSinkMission() {
+    return this.objectives.some((o) => o.def.type === "sink" && o.def.ships.includes("carrier"));
+  }
+
   onZoneDestroyed(ship: Ship, zone: ZoneType, byPlayer: boolean) {
     this.zonesDestroyed++;
     this.countZone(ship, zone);
     this.addScore(`${ZONE_LABEL[zone]} DESTROYED`, POINTS[zone], byPlayer);
+    if (this.isCrippleMission && ship.classId === "carrier" && (zone === "radar" || zone === "hangar" || zone === "engines")) {
+      const remaining = this.objectives.filter((o) => !this.isDone(o)).length;
+      const effect =
+        zone === "radar"
+          ? "radar dark — network degraded"
+          : zone === "hangar"
+            ? "hangar gutted — fires on board"
+            : "engines knocked out — she's adrift";
+      this.world.events.emit("notice", { text: `${ZONE_LABEL[zone]} OUT · ${ship.name}`, tone: "good" });
+      this.world.events.emit("radio", {
+        from: "OVERLORD",
+        text: remaining === 0 ? `${ship.name} ${effect}! All targets crippled.` : `${ship.name} ${effect}. ${remaining} subsystem${remaining === 1 ? "" : "s"} left.`,
+        tone: "good",
+      });
+    } else if (this.isCarrierSinkMission && ship.classId === "carrier" && (zone === "deck" || zone === "radar" || zone === "ciws" || zone === "engines")) {
+      const effect =
+        zone === "deck"
+          ? "deck cratered — no more launches"
+          : zone === "radar"
+            ? "radar out — network weakened"
+            : zone === "ciws"
+              ? "point defense down"
+              : "engines dead — she cannot maneuver";
+      this.world.events.emit("notice", { text: `${ZONE_LABEL[zone]} OUT · ${ship.name}`, tone: "good" });
+      this.world.events.emit("radio", { from: "OVERLORD", text: `${ship.name} ${effect}. Keep hammering her!`, tone: "good" });
+    } else if (zone === "radar" && this.isRadarMission) {
+      const obj = this.objectives.find((o) => o.def.type === "zone" && o.def.zone === "radar");
+      const remaining = obj ? Math.max(0, obj.def.count - obj.progress) : 0;
+      const callout =
+        remaining === 0
+          ? `${ship.name} radar dark! Picket line blinded — great strike.`
+          : `${ship.name} radar is out! ${remaining} mast${remaining === 1 ? "" : "s"} left.`;
+      this.world.events.emit("notice", { text: `RADAR DARK · ${ship.name}`, tone: "good" });
+      this.world.events.emit("radio", { from: "OVERLORD", text: callout, tone: "good" });
+    } else if (zone === "deck" && this.isDeckStrikeMission) {
+      const airObj = this.objectives.find((o) => o.def.type === "air");
+      const left = airObj && !this.isDone(airObj) ? Math.max(0, airObj.def.count - airObj.progress) : 0;
+      this.world.events.emit("notice", { text: `DECK CRATERED · ${ship.name}`, tone: "good" });
+      const callout =
+        left > 0
+          ? `${ship.name} flight deck cratered — launches halted! Splash ${left} more fighter${left === 1 ? "" : "s"}.`
+          : `${ship.name} flight deck cratered and skies cleared!`;
+      this.world.events.emit("radio", { from: "OVERLORD", text: callout, tone: "good" });
+    }
+  }
+
+  get isEscortSinkMission() {
+    return this.objectives.some((o) => o.def.type === "sink" && !o.def.ships.includes("carrier"));
   }
 
   onShipSunk(ship: Ship, byPlayer: boolean) {
@@ -81,6 +153,25 @@ export class Mission {
       if (o.def.type === "scan" && !ship.scanned) o.progress++;
     }
     this.addScore(`${ship.name} SUNK`, POINTS[ship.classId], byPlayer);
+    if (this.isCarrierSinkMission && ship.classId === "carrier") {
+      this.world.events.emit("notice", { text: `CARRIER SUNK · ${ship.name}`, tone: "good" });
+      this.world.events.emit("radio", {
+        from: "OVERLORD",
+        text: `${ship.name} is breaking apart! Strike group defeated — outstanding flying, Wraith!`,
+        tone: "good",
+      });
+      return;
+    }
+    const escortObj = this.objectives.find((o) => o.def.type === "sink" && !o.def.ships.includes("carrier") && o.def.ships.includes(ship.classId));
+    if (escortObj && escortObj.def.type === "sink") {
+      const remaining = Math.max(0, escortObj.def.count - escortObj.progress);
+      this.world.events.emit("notice", { text: `ESCORT SUNK · ${ship.name}`, tone: "good" });
+      const callout =
+        remaining === 0
+          ? `${ship.name} down! Carrier screen broken — corridor is open.`
+          : `${ship.name} is sinking! ${remaining} escort${remaining === 1 ? "" : "s"} left — press the salvo.`;
+      this.world.events.emit("radio", { from: "OVERLORD", text: callout, tone: "good" });
+    }
   }
 
   onDecoy(count: number) {

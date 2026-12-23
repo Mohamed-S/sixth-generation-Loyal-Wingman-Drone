@@ -4,6 +4,7 @@ export type ZoneType = "radar" | "deck" | "hangar" | "engines" | "ciws" | "vls" 
 export type DifficultyId = "rookie" | "veteran" | "ace";
 export type DetectionStatus = "hidden" | "painted" | "tracked";
 export type CameraMode = "chase" | "cockpit";
+export type SpectatorCam = "auto" | "wraith" | "drone" | "carrier" | "bandit" | "god";
 export type WingOrder = "cover" | "attack" | "break" | "regroup";
 export type WingMode = "formup" | "escort" | "attack" | "evade" | "return";
 export type WorldMode = "mission" | "free" | "attract";
@@ -35,6 +36,8 @@ export interface LevelConfig {
   enemyDamage: number;
   par: number;
   parTime: number;
+  aiBattle?: boolean;
+  phantomTide?: boolean;
 }
 
 export interface DifficultyPreset {

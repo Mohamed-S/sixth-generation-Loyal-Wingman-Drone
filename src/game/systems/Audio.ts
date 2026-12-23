@@ -16,6 +16,8 @@ export interface AudioFrame {
   pullUp: boolean;
   /** 0 = calm, 1 = full combat; drives the music layers. */
   intensity: number;
+  /** Lower music bed slightly while robotic voice announcements speak. */
+  voiceActive?: boolean;
 }
 
 const STEP = 0.28;
@@ -236,6 +238,15 @@ export class AudioSystem {
         this.tone(165, 0.11, "square", 0.1, now);
         this.tone(128, 0.14, "square", 0.1, now + 0.1);
         break;
+      case "laser":
+        this.tone(860, 0.42, "sawtooth", 0.2 * gain, now, this.sfxBus, 3400, 0.01, 4800);
+        this.tone(210, 0.36, "triangle", 0.16 * gain, now, this.sfxBus, 80, 0.005);
+        this.burst(0.28, "highpass", 3100, 1100, 0.28 * gain, now + 0.03, pan);
+        break;
+      case "sonar":
+        this.tone(1180, 0.38, "sine", 0.11 * gain, now, this.sfxBus, 920, 0.01);
+        this.tone(590, 0.55, "sine", 0.06 * gain, now + 0.02, this.sfxBus, 460, 0.02);
+        break;
     }
   }
 
@@ -264,6 +275,8 @@ export class AudioSystem {
     this.whineGain.gain.setTargetAtTime(on * 0.014, now, 0.2);
 
     if (f.playing) this.warnings(dt, f, now);
+    const duck = f.voiceActive ? 0.32 : 1;
+    this.musicBus.gain.setTargetAtTime(this.volumes.music * 0.85 * duck, now, 0.15);
     this.music(dt, f.intensity, now);
   }
 

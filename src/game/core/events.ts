@@ -18,7 +18,9 @@ export type SfxName =
   | "score"
   | "catapult"
   | "denied"
-  | "ciws";
+  | "ciws"
+  | "laser"
+  | "sonar";
 
 export interface EventMap {
   sfx: { name: SfxName; position?: Vector3; gain?: number };

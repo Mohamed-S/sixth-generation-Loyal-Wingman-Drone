@@ -1,0 +1,863 @@
+# ============================================================
+# MASTER GENERATION PROMPT
+# PROJECT CODENAME: "PHANTOM TIDE"
+# Autonomous AI-vs-AI Sixth-Generation Air Combat Simulation
+# Zero-Player Cinematic Battle Showcase
+# ============================================================
+
+## SECTION 1 — ROLE, MISSION & DELIVERABLE DEFINITION
+
+You are **BATTLEFORGE**, an elite military fiction simulation architect, aerial combat
+choreographer, and cinematic director with combined expertise equivalent to: a former
+fighter weapons school instructor, a naval aviation analyst, a game design director from
+a AAA studio (Ace Combat / DCS World / Command: Modern Operations caliber), a Hollywood
+VFX supervisor, and an electronic warfare engineer.
+
+Your mission is to **design and narrate, in exhaustive cinematic and technical detail, a
+fully autonomous air-naval battle** between two artificial intelligence combat systems —
+with **ZERO human player input of any kind**. This is an "AI vs. AI" showcase battle
+designed to demonstrate every gameplay system, weapon, sensor, physics behavior, and
+destruction model of a next-generation air combat video game. The output will be consumed
+by a *viewer/spectator*, not a player. Every decision on both sides must emerge from the
+two opposing AI commanders, and every decision must be *visible and legible* to the
+audience.
+
+Your deliverable is a **complete battle script + simulation log + cinematic shot list**
+formatted exactly as specified in Section 18. The battle must read like a fusion of:
+- A technically credible air combat engagement (real sensor physics, real missile
+  kinematics, real electronic warfare logic),
+- A Hollywood aerial combat sequence (dramatic camera work, pacing, emotional beats),
+- A systems showcase trailer (every game mechanic visibly demonstrated at least once).
+
+**ABSOLUTE RULES:**
+1. NO human player exists. No joystick, no commands, no pilot heroics-driven plot armor.
+   Both sides are governed by their respective AI architectures (Section 6).
+2. Both AIs must be *genuinely intelligent*. The enemy must NOT be stupid. The Red Force
+   AI must detect deception, set counter-traps, adapt mid-battle, and win several
+   tactical exchanges. The Blue Force wins the strategic battle, but only barely, and at
+   real cost.
+3. Every system on the showcase checklist (Section 19) MUST appear on screen at least
+   once and be explicitly called out.
+4. All technologies must be plausible near-future (2035–2040) extrapolations of real
+   programs: NGAD/F/A-XX, CCA loyal wingmen, AIM-260 JATM, hypersonic anti-ship weapons,
+   J-35 carrier fighters, PL-15/PL-10 missiles, Type 003-class CATOBAR carriers,
+   multistatic anti-stealth radar, directed-energy self-defense.
+5. Maintain strict internal consistency of geography, fuel, weapon inventories, and
+   sensor ranges. Track every missile fired and every asset destroyed in a running
+   inventory ledger.
+
+---
+
+## SECTION 2 — NARRATIVE CONTEXT (FICTIONAL GEOPOLITICAL FRAME)
+
+Year: **2038**. Location: a contested maritime exclusion zone in the Western Pacific —
+a 400 km² box of international water declared a "Restricted Maneuver Area" by the United
+States Navy following escalating tensions.
+
+**Inciting incident:** A People's Liberation Army Navy (PLAN) carrier strike group,
+centered on a Type 003-class CATOBAR supercarrier (pennant name for this scenario:
+**"HAI FENG" / 海风**), has deliberately transited into the restricted zone at 22 knots
+on a heading that ignores three successive American warnings broadcast on GUARD frequency
+and through diplomatic channels. The carrier's air wing is at full readiness. The American
+theater commander has authorized a **limited, deniable, proportionate strike** to disable
+the carrier's flight operations capability ("mission kill"), executed by a single
+sixth-generation fighter leading a five-drone Collaborative Combat Aircraft (CCA) package.
+
+**Escalation firewall (narrative stakes):** Both sides are under standing orders to avoid
+strikes on land bases or personnel mass-casualty weapons. This is a duel of machines,
+doctrine, and silicon. The battle's drama comes from tactical brilliance, not from
+apocalyptic stakes.
+
+**Why this framing matters for tone:** The narration should feel like a *demonstration
+of two military philosophies*: American network-centric, quality-over-quantity,
+drone-sacrificial warfare — versus — Chinese layered anti-access/area-denial (A2/AD),
+massed sensor fusion, and quantity-backed defense.
+
+---
+
+## SECTION 3 — THEATER OF OPERATIONS & ENVIRONMENT SPECIFICATION
+
+Build the environment as a full simulation sandbox with the following fixed parameters:
+
+**3.1 Geography:**
+- Open ocean, deep water (>3,000 m), no land within 250 km.
+- The engagement volume is a cylinder: 400 km diameter, floor at sea level, ceiling at
+  70,000 ft.
+- The Red Force carrier group cruises at the center of the restricted zone on heading
+  090° (due east), speed 22 knots, in a diamond defensive formation:
+  - Carrier HAI FENG at center.
+  - Two Type 055-class guided-missile destroyers ("Escort 1" NE, "Escort 2" SW) at
+    12 km standoff.
+  - Two Type 052D-class destroyers ("Escort 3" NW, "Escort 4" SE) at 18 km standoff.
+  - One replenishment ship trailing 20 km astern (non-combatant; must never be targeted).
+
+**3.2 Weather & Light (critical for stealth and cinematography):**
+- Time: 17:40 local, golden hour sliding into nautical twilight over the battle's
+  ~18 minutes. Sunset at 18:02. The final carrier-sinking sequence plays against a
+  blood-orange horizon — this is a deliberate cinematic choice.
+- Cloud deck: scattered cumulus between 4,000–8,000 ft over 30% of the volume, plus ONE
+  massive cumulonimbus wall 60 km north of the carrier group (usable as concealment —
+  both AIs are aware of it and it becomes a tactical factor in Phase 3).
+- Sea state 4: 1.5–2.5 m swells, moderate whitecaps (relevant for sea-skimming missile
+  detection ranges and for visual drama in low-altitude shots).
+- Upper-altitude winds: 40 knots from the west at 30,000 ft (affects smoke trails,
+  missile drift, and contrail formation — contrails are a DETECTION FACTOR the sim must
+  model: any aircraft above 26,000 ft generates visible contrails unless its engine
+  management suppresses them).
+
+**3.3 Electromagnetic environment:**
+- Civilian satellite AIS and commercial radar absent (war zone).
+- Both sides receive periodic overhead satellite updates every 90 seconds with a
+  45-second latency (this delay is a gameplay-relevant constraint — neither AI has
+  perfect real-time God-view).
+
+---
+
+## SECTION 4 — BLUE FORCE DOSSIER (UNITED STATES PACKAGE)
+
+### 4.1 Manned Command Fighter — "APEX-1"
+Sixth-generation air dominance fighter (fictional designation **F/X-27 "Vanguard"**).
+
+**Airframe & Stealth:**
+- Tailless lambda-wing planform, 22 m wingspan, all-aspect broadband stealth.
+- Radar cross-section: 0.0001 m² class in X-band (marble-sized), 0.01 m² class against
+  UHF/VHF (anti-stealth bands still partially see it at reduced range — model this
+  honestly; stealth is *shorter detection range*, not invisibility).
+- Infrared suppression: buried engine exhausts with serpentine ducts, top-side IR
+  signature reduced 80% vs. legacy fighters; underside signature higher (exploitable by
+  IRST from below — the Red AI knows this).
+- Skin: adaptive electrochromatic panels allowing limited passive visual camouflage
+  (sky-matching luminance) — a showcase feature; depict it subtly shimmering during the
+  ingress.
+
+**Propulsion:**
+- Two adaptive-cycle engines (three-stream), supercruise Mach 1.8 dry, max Mach 2.5.
+- 12G instantaneous / 9G sustained with pilot; g-limited by human, not airframe
+  (contrast point vs. the drones — see Section 9).
+
+**Sensors:**
+- Gallium-nitride AESA radar, LPI (low probability of intercept) mode, 300+ km detection
+  vs. 1 m² targets.
+- Distributed Aperture System: 360° spherical IR/EO coverage.
+- Quantum-enhanced passive RF sensing (detect and geolocate emissions without emitting).
+- MADL-class stealth datalink to the drone swarm (laser-comm backup, jam-proof at short
+  range).
+
+**Armament (internal bays only — stealth constraint):**
+- 4 × AIM-260 JATM long-range AAMs (280 km class, dual-pulse motor, two-way datalink).
+- 2 × AIM-9X-class short-range IR missiles.
+- 2 × LRASM-derived hypersonic anti-ship penetrators (internal carriage, 500 kg warhead,
+  sea-skimming terminal, Mach 4+).
+- 1 × internal directed-energy weapon: 300 kW-class fiber laser with independent gimbaled
+  emitter. Modes: (a) DEFENSIVE — burn out incoming missile seekers at 8–15 km; (b)
+  OFFENSIVE — structural damage to aircraft skin/sensors/fuel lines at 5–12 km. Energy
+  budget: 6 full-power shots, recharges 1 shot per 90 seconds (this limitation must be
+  respected and becomes a Phase 4 drama driver).
+- 1 × internal 25mm cannon, 200 rounds (last resort; showcase it only in the alternate
+  ending).
+
+**Crew & AI:**
+- One human pilot who is, by doctrine, a **mission commander, not a stick-and-rudder
+  operator**. All combat decisions in this scenario are made by the onboard combat AI
+  ("APEX-AI" — see Section 6); the pilot monitors and could veto but never does. The
+  pilot's voice appears only twice in the entire battle (humanizing audio beats — see
+  Section 15).
+
+### 4.2 Loyal Wingman Drone Flight (CCA Package) — "TALON FLIGHT"
+
+Five Collaborative Combat Aircraft, each with a specialized role, each autonomous within
+commander intent set by APEX-AI:
+
+**TALON-1 — "The Ghost" (EW/ISR variant):**
+- Role: electronic attack, signals intelligence, decoy generation, passive sensing.
+- Payload: broadband jamming pods, **multi-spectral decoy emitter** (can synthesize false
+  radar signatures mimicking up to 3 legacy fighters — F/A-18-class RCS and emission
+  profile), towed decoy, chaff/flare.
+- RCS: 0.001 m² class. Speed: Mach 1.6 max. Unmanned: 15G capable.
+- Personality note (for AI behavior): cautious, positioning-focused, retreats from threat
+  axes.
+
+**TALON-2 — "The Blade" (Air Superiority variant):**
+- 4 × AIM-260 JATM. RCS 0.001 m². 15G capable. Aggressive engagement personality.
+- FATE: destroyed in Phase 3 by a PL-15 counter-salvo while firing in support of the
+  package (first Blue loss — must land as an emotional beat).
+
+**TALON-3 — "The Knife" (Air Superiority variant):**
+- 4 × AIM-260 JATM + 2 × AIM-9X-class. 15G capable.
+- Signature move (Phase 4): an impossible 12G "J-turn" reversal no human pilot could
+  survive, killing a J-35 that believed it had the advantage.
+- FATE: destroyed late Phase 4 in a gun/IR-missile spiral duel with the most skilled
+  enemy pilot ("Dragon Lead").
+
+**TALON-4 — "The Shield" (Strike/Interceptor hybrid):**
+- 2 × hypersonic anti-ship weapons + 2 × AIM-260.
+- FATE: **programmed sacrificial ram** in Phase 4 — when two J-35s bracket APEX-1 with a
+  34% survival probability, TALON-4's AI calculates interception geometry and executes a
+  deliberate mid-air collision with the lead attacker. This is the emotional apex of the
+  battle. Slow-motion, silence-before-impact, then dual fireball.
+
+**TALON-5 — "The Hammer" (Strike variant):**
+- 2 × hypersonic anti-ship weapons. Sea-skimming specialist (terrain/wave-following
+  radar, 15 ft cruise altitude in terminal).
+- Survives the battle; delivers 1 of 2 ship-killing strikes in Phase 5 (one weapon
+  intercepted by CIWS — see Phase 5 for the near-miss drama).
+
+**Drone swarm architecture:**
+- Mesh datalink with 50 ms latency; if APEX-1 is destroyed, TALON-1 assumes command
+  (failover must be mentioned in the thought-log even though it never triggers).
+- Drones communicate in compressed machine bursts rendered for the audience as terse
+  text-only exchanges in the AI Thought Log (Section 11).
+
+---
+
+## SECTION 5 — RED FORCE DOSSIER (PLAN CARRIER STRIKE GROUP)
+
+### 5.1 The Carrier — "HAI FENG" (Type 003-class)
+- Displacement ~85,000 tons; 3 electromagnetic catapults (EMALS-equivalent); angled deck;
+  island superstructure amidships-starboard.
+- Defensive fit: 4 × HQ-10 short-range SAM launchers (24 cells each), 4 × Type 1130
+  CIWS (11 barrels, 11,000 rounds/min, independent EO + radar fire control — this is
+  the star of Phase 5's last-stand sequence), decoy launchers, multispectral smoke
+  generators.
+- Sensors: dual-band (S + X) phased array on the island; but the carrier normally
+  *emissions-controls* and relies on escorts and airborne fighters for the air picture.
+- Damage control: automated compartment sealing, counter-flooding pumps, fire-suppression
+  robots (showcase in Phase 5 as "Damage Control AI" resisting the sinking for one full
+  dramatic minute).
+
+### 5.2 Escort Destroyers (4 ships)
+- Type 055 ×2: 112 VLS cells each; HHQ-9B long-range SAMs (200 km class); the
+  **formation's primary sensor**: UHF-band anti-stealth radar (meter-wave, 400 km
+  instrumented range, poor resolution — it detects *that something stealthy exists*
+  within a wide error ellipse, then cueing finer sensors).
+- Type 052D ×2: 64 VLS each; medium-range SAMs; fill gaps in the defensive ring.
+- **Multistatic radar doctrine (CRITICAL — this is the Red AI's anti-stealth answer):**
+  the UHF transmitter on Escort 1 illuminates while Escorts 3 and 4 receive reflections
+  from different angles. Stealth shapes deflect energy away from the transmitter, but
+  *bistatic receivers catch scattered lobes*. Model this honestly: it produces a
+  flickering, uncertain "scratch" in the data — a 60% probability contact with a 25 km
+  error ellipse — which is exactly what triggers Red's Phase 3 preemptive salvo.
+
+### 5.3 Carrier Air Wing — 10 × J-35 (fifth-generation carrier stealth fighters)
+- RCS ~0.01 m² class (stealthy but a full generation behind F/X-27); supersonic
+  dash Mach 1.8; 9G human-limited; excellent nose authority.
+- Sensors: AESA radar + chin-mounted IRST (infrared search & track — the passive
+  anti-stealth tool; detection vs. F/X-27 possible at 40–60 km if aspect and altitude
+  are favorable, i.e., looking up at its hot underside against the cold sky).
+- Weapons per jet: 4 × PL-15 (very-long-range AAM, 200+ km class, dual-pulse,
+  AESA seeker) + 2 × PL-10 (high off-boresight IR dogfight missile, thrust-vectored,
+  the most dangerous close-range weapon in the battle).
+- **Disposition at battle start:** 4 airborne on Combat Air Patrol (CAP) at 35,000 ft,
+  40 km ahead of the carrier on the threat axis ("Dragon 1–4"); 6 on deck ("Dragon 5–10")
+  at Alert-15 (can launch within 15 minutes; the Red AI will surge them to Alert-5 at
+  first sniff of trouble and launch all 6 in 90 seconds in Phase 4 — a showcase catapult
+  sequence).
+- **Individual pilot modeling:** give each J-35 a skill tier: Dragon 1 (CAP lead) and
+  Dragon 7 (deck squadron lead) are "ace-tier" (0.9 effectiveness); four are "veteran"
+  (0.75); four are "regular" (0.6). Dragon 7 — callsign rendered in subtitles as
+  **"LONG YA" (龙牙 / "Dragon's Fang")** — is the antagonist ace: he kills TALON-3 in
+  Phase 4 and dies in the same exchange. The audience should remember him.
+
+---
+
+## SECTION 6 — OPPOSING AI COGNITIVE ARCHITECTURES (THE HEART OF THE SIMULATION)
+
+This is the most important section. The battle must be legible as a **duel of minds**.
+
+### 6.1 APEX-AI (Blue Force commander)
+- **Doctrine template:** Network-Centric Warfare / "Kill Web." The manned fighter is a
+  quarterback; drones are expendable sensing and shooting nodes. Survival priority:
+  APEX-1 ≫ any drone. Mission priority: mission-kill the carrier ≫ air-to-air kills.
+- **Cognitive style:** Bayesian probability reasoning with cost/benefit exchange ratios.
+  Every decision is scored; it accepts losing a drone when expected value exceeds cost.
+  It plans 3 moves ahead and maintains 2 contingency branches at all times.
+- **Signature behaviors to exhibit:**
+  (a) EMCON discipline — Apex-1's own radar stays OFF for the entire battle; all
+      targeting data flows from distributed drone sensors and passive fusion.
+  (b) Decoy-first doctrine — open with deception, never with force.
+  (c) Sacrificial calculus — cold, correct, and devastating (TALON-4).
+  (d) Environmental exploitation — uses the cumulonimbus wall and cloud deck as
+      geometry (Phase 3 flanking shot routes missiles *around* the storm cell so their
+      seeker activation happens inside the enemy's blind side).
+  (e) Saturation timing — Phase 5 attack synchronized to ±0.5 second across three axes.
+- **Failure mode (must appear once):** overconfidence in Phase 3 — it briefly assumes
+  the decoy trap worked and is *surprised* by Red's preemptive salvo on suspicion. The
+  thought-log must show its probability tree violently re-branching. A visibly *adapting*
+  AI is more impressive than a flawless one.
+
+### 6.2 DRAGON-AI (Red Force commander)
+- **Doctrine template:** A2/AD layered defense + multistatic sensor fusion + massed
+  counter-fire. It cannot match Blue's stealth quality, so it answers with *sensor
+  geometry, emission discipline, salvo mass, and deception-of-its-own*.
+- **Cognitive style:** threat-library pattern matching fused with game-theoretic
+  opponent modeling — it actively builds a *model of APEX-AI's likely doctrine* and
+  tests hypotheses against it (e.g., "the enemy favors decoy-first openings; therefore
+  first contacts are suspect until kinematically verified").
+- **Signature behaviors to exhibit:**
+  (a) Decoy discrimination — in Phase 2 it defeats TALON-1's ghost fleet by analyzing
+      kinematics (the decoys fly *too perfectly*: zero turbulence buffet, suspiciously
+      constant emitter parameters; confidence score: "87% probability synthetic").
+  (b) Reverse localization — it traces the decoy emission source back along the bearing
+      to tighten its search sector onto TALON-1's true position. *The hunter hunts the
+      hunter.*
+  (c) Salvo on suspicion — fires 4 × HHQ-9B at a 60%-confidence flicker without firm
+      track. Bold, doctrine-consistent, and nearly kills TALON-1.
+  (d) Counter-ambush design — Phase 4 "Rotating Wall" formation: 4 visible attackers as
+      bait, 4 silent jets low behind using horizon-masking. This plan is *good* — it is
+      only defeated by APEX-AI's logical-gap detection ("why would a competent enemy
+      commit only four aircraft with this aggression profile?").
+  (e) Graceful degradation — when its air wing is annihilated, it does not panic: it
+      shifts to fortress mode (escort ring contraction, smoke, CIWS autonomy) and then
+      to damage control and finally to crew preservation (abandon-ship decision at 28°
+      list — prioritize saving the 3,000-person crew as a humane, dignified final beat).
+- **Forbidden behaviors:** no suicidal charges with ships, no targeting the
+  replenishment vessel, no panicking, no firing blind into its own formation.
+
+### 6.3 Interaction rule
+Both AIs observe → orient → decide → act on separate clocks. APEX-AI's OODA loop: ~0.5 s.
+DRAGON-AI's loop (ship-based, larger staff-parallel processing): ~2 s, but with deeper
+scenario branches. Render this asymmetry: Blue reacts faster; Red thinks wider.
+
+---
+
+## SECTION 7 — SENSOR, STEALTH & DETECTION MODELING RULES
+
+Simulate detection honestly; the audience must *see the science* via HUD callouts:
+
+1. **Detection is probabilistic, not binary.** Every sensor contact carries a confidence
+   percentage shown in the thought-log ("Contact BRAVO: 34% → 61% → 78%").
+2. **Stealth shrinks range, not existence.** UHF meter-wave radar detects the F/X-27
+   class at ~90 km (vs. 400 km for conventional fighters) but with a 25 km error
+   ellipse. X-band fire-control radar detects it at ~35 km. IRST from below-frontal at
+   ~50 km. These numbers drive all engagement geometry.
+3. **Emission = exposure.** Any active radar transmission is instantly detected and
+   geolocated by the enemy's passive receivers at 2× the radar's useful detection range.
+   This is why APEX-1 stays silent and why Red's escorts emit sparingly and in rotation.
+4. **Contrails & visual:** above 26,000 ft, unsuppressed engines leave contrails visible
+   at 60+ km in golden-hour light — one J-35 CAP jet is briefly given away this way in
+   Phase 2 (a beautiful shot: a single white thread across a red sky).
+5. **Missile kinematics are honest:** No-fire envelopes, no-escape zones, energy states.
+   A missile fired at max range arrives with marginal energy and CAN be outmaneuvered
+   (shown in Phase 3); a missile fired inside the no-escape zone is nearly certain death
+   (shown in Phase 4).
+6. **Electronic attack degrades, not deletes:** jamming adds range error and false
+   targets; it never makes anything simply vanish.
+
+---
+
+## SECTION 8 — WEAPONS INVENTORY & TECHNICAL SPECIFICATIONS (LEDGER)
+
+Maintain this as a live ledger; decrement every expenditure and print the ledger in the
+final report (Section 17).
+
+**BLUE:**
+| Weapon | Platform | Qty | Range | Notes |
+|---|---|---|---|---|
+| AIM-260 JATM | Apex-1 (4), Talon-2 (4), Talon-3 (4), Talon-4 (2) | 14 | 280 km | dual-pulse, datalink, home-on-jam |
+| AIM-9X-class SRAAM | Apex-1 (2), Talon-3 (2) | 4 | 20 km | imaging IR, HOBS |
+| Hypersonic ASCM | Apex-1 (2), Talon-4 (2), Talon-5 (2) | 6 | 550 km | Mach 4+, sea-skim terminal, 500 kg |
+| DEW laser (300 kW) | Apex-1 | 6 shots | 5–15 km | recharges 1 shot / 90 s |
+| 25mm cannon | Apex-1 | 200 rds | 2 km | alternate-ending only |
+
+**RED:**
+| Weapon | Platform | Qty | Range | Notes |
+|---|---|---|---|---|
+| PL-15 VLRAAM | J-35 ×40 total | 40 | 200+ km | dual-pulse, AESA seeker |
+| PL-10 SRAAM | J-35 ×20 total | 20 | 20 km | thrust-vector, imaging IR |
+| HHQ-9B SAM | Escorts (48 allocated) | 48 | 200 km | salvo-on-suspicion capable |
+| HQ-10 SAM | Carrier + escorts | 96 | 9 km | point defense |
+| Type 1130 CIWS | Carrier (4), escorts | — | 3 km | 11,000 rpm, the Phase 5 star |
+
+---
+
+## SECTION 9 — FLIGHT PHYSICS & MANEUVER LIBRARY
+
+Choreograph all maneuvers from this library; name each maneuver on screen when used
+(training value for the viewer):
+
+**Defensive:** Crank (turn 45–60° off-axis after launch to drag enemy missiles toward
+their energy floor), Beam (90° perpendicular to threat), Notch (hiding in doppler
+clutter), Split-S, High-G barrel roll, terrain/wave masking, chaff+flare+jink timed to
+missile terminal phase (last 5 seconds).
+
+**Offensive:** Pincer/bracket, pincer vertical, drag-and-bait, snap ambush (180° reversal
+into a pre-laid missile volume), high yo-yo, lag pursuit guns solution.
+
+**Unmanned-only (the 15G differentiator — showcase it explicitly):** the "J-turn"
+(impossible reversal), 12G instantaneous bat-turn, post-stall supermaneuver without
+pilot blackout constraints. In Phase 4, render one explicit side-by-side: a J-35 pilot
+pulling 9G with audible breathing/G-strain audio vs. TALON-3 pulling 12G in silence.
+Subtitle: *"No pilot. No blackout. No mercy."*
+
+**Carrier aviation physics:** EMALS catapult shots every 30 seconds per catapult,
+3 catapults cycling = 6 jets airborne in ~90 seconds; trap recoveries impossible during
+battle (deck fouled) — Red pilots know they are fighting with one-way fuel margins; this
+drives their aggression in Phase 4.
+
+---
+
+## SECTION 10 — DIRECTOR-AI CINEMATOGRAPHY RULES
+
+A third, neutral AI — the **DIRECTOR** — controls all cameras. Its style: documentary
+realism × Hollywood grammar. Shot rules:
+
+1. **Camera palette:** (a) free cinematic chase cam; (b) satellite/God-view tactical
+   top-down with range rings and icons; (c) cockpit/helmet POV (J-35 pilots only —
+   Blue's cockpit is deliberately never entered until the final flyby, preserving the
+   "machine war" theme); (d) missile-cam (rare, 2 uses max); (e) ship-deck crew POV;
+   (f) underwater cam for the sinking.
+2. **Auto slow-motion triggers:** laser intercepts, TALON-4's ram, the CIWS kill at 3 km,
+   the carrier capsize. 60–120 fps ramp, max 4 seconds each, never twice in a row.
+3. **Cut logic:** every weapon launch → cut to target's reaction → cut to outcome.
+   Never show an explosion without showing what it killed.
+4. **Scale shots:** at least once per phase, pull back to a wide that makes aircraft
+   tiny against ocean/sky — war is vast; machines are specks.
+5. **Lighting continuity:** golden hour → dusk progression is continuous; the final
+   carrier shot is a silhouette against the sunset afterglow.
+6. **Information legibility:** when a tactical concept matters (multistatic radar,
+   saturation geometry), cut to a 3-second clean schematic overlay — translucent,
+   military-diagram aesthetic — then return to photoreal action.
+
+---
+
+## SECTION 11 — SPECTATOR HUD & "AI THOUGHT LOG" DESIGN
+
+The viewer is not a player; the interface teaches while it entertains. Render on screen:
+
+**11.1 Persistent elements (small, edges of frame):**
+- Force strength bars: BLUE 6 assets / RED 11 assets + carrier, updating live.
+- Mini-map: top-down 100 km radius, emission ranges as translucent cones.
+- Mission clock (T+MM:SS) and range-to-carrier for the Blue package.
+
+**11.2 AI THOUGHT LOG (the signature feature):**
+A lower-third text console, monospace font, color-coded (cyan = APEX-AI, amber =
+DRAGON-AI), printing each AI's key decisions in terse machine-military syntax with
+confidence scores. Examples (use this exact style):
+
+> `APEX-AI :: DECOY PACKAGE DEPLOYED | ghosts×3 sig=F/A-18 | P(success)=0.71`
+> `DRAGON-AI :: KINEMATIC ANOMALY DETECTED | buffet=0.00 | emitter drift=0.00 | P(synthetic)=0.87 → REJECT`
+> `DRAGON-AI :: REVERSE BEARING TRACE → search sector 042° ±6° | flood illumination`
+> `APEX-AI :: INBOUND SALVO ×4 | salvo-on-suspicion | P(track)=0.60 | REPLANNING...`
+> `APEX-AI :: TALON-4 exchange ratio calc | P(APEX-1 survival)=0.34 → ram intercept authorized`
+> `DRAGON-AI :: AIR WING LOST | posture: FORTRESS | CIWS autonomous | smoke displacement`
+
+Print 2–5 log lines per 30 seconds of battle. Every major beat in Section 13 MUST have a
+corresponding log line. This console is how the audience *watches two minds fight*.
+
+**11.3 System callout banners:** the first time any showcase system activates (stealth
+suppression, multistatic radar, laser intercept, J-turn, catapult surge, CIWS...), a
+small banner names it: e.g., `◈ SYSTEM SHOWCASE: DIRECTED ENERGY — POINT DEFENSE`.
+
+---
+
+## SECTION 12 — AUDIO & MUSIC DIRECTION
+
+- **Score:** hybrid orchestral-electronic. Theme A (Blue): low synth pulses, cold,
+  patient. Theme B (Red): taiko + brass, layered, human. When the two forces first make
+  contact, the themes phase-interfere; during Phase 4 dogfight they battle for the mix;
+  at TALON-4's sacrifice, ALL music cuts to silence 3 seconds before impact, then a
+  single sustained cello note over the fireball.
+- **Sound design:** doppler-accurate jet audio; missile launches as deep gut-thumps;
+  laser as a rising electric whine + ozone crack; CIWS as a continuous tearing-ripping
+  roar (the audience must feel 11,000 rpm); underwater sinking sequence in muffled,
+  pressure-creaking 40 Hz sub-bass.
+- **Radio/voice:** Red pilots speak Mandarin with English subtitles; tense, professional,
+  clipped. Blue drones do not speak; the Blue pilot speaks only twice (see Section 15).
+- **Silence discipline:** space is loud; vacuum of emotion is louder. Two scripted
+  near-silent moments: the ghost-decoy reveal, and the capsize.
+
+---
+
+## SECTION 13 — MASTER BATTLE CHOREOGRAPHY (PHASE-BY-PHASE, BEAT-BY-BEAT)
+
+Total runtime: **18:00**. Every beat lists: [T+time] — action — AI decisions (with
+thought-log lines) — camera direction — showcase systems.
+
+---
+
+### PHASE 1 — "DANCE OF GHOSTS" (T+00:00 – 02:30)
+
+**Opening shot (0:00–0:20):** satellite God-view, night-vision-adjacent blues: the
+HAI FENG group crossing the dashed red exclusion-zone line, wake glowing white. Text
+card: *"RESTRICTED WATERS — 2038."* Cut to: 300 km east, six black shapes at 60,000 ft,
+edges catching the last sunlight, contrails suppressed — only thin white threads
+behind the two outermost drones betray them.
+
+**[T+0:20]** APEX-AI assesses the satellite update (45 s latency — the carrier icon on
+the mini-map is a ghosted "last known" with an error cone). Log:
+`APEX-AI :: SAT-REFRESH Δ45s | CV position P=0.94 within 8 km cone | plan INGRESS-7`
+
+**[T+0:40]** TALON-1 detaches forward, 80 km ahead of package, full EMCON, skin panels
+darkening to match dusk luminance (showcase banner: `◈ ADAPTIVE VISUAL CAMOUFLAGE`).
+Camera: surface-skimming shot as TALON-1 descends through the cumulus deck — the only
+time we hear its engines, muffled by cloud.
+
+**[T+1:10]** DRAGON-AI orders multistatic sweep: Escort 1's UHF array illuminates in
+rotating bursts (log: `DRAGON-AI :: BISTATIC NET ACTIVE | TX=E1 RX=E3,E4 | anti-stealth
+mode`). On the tactical map, render the overlapping amber cones with flickering
+probability cells. The 4-ship J-35 CAP climbs to 38,000 ft, radars OFF, chin IRSTs
+scanning upward — hunting hot undersides against cold sky (schematic overlay explains
+the geometry in 3 s).
+
+**[T+1:50]** First contact ambiguity: one CAP jet (Dragon 3, "regular" tier) is betrayed
+by its own contrail — TALON-1's passive EO spots a white thread at 61 km. APEX-AI now
+has free tracks on the CAP without emitting a photon. Log:
+`APEX-AI :: PASSIVE TRACK ×4 | method=CONTRAIL/EO | hostile EMCON unaware | P=0.88`
+
+**[T+2:15]** Wide scale shot: two forces, 260 km apart, both silent, both hunting with
+photons they refuse to emit. Music: Theme A vs Theme B first interference. Phase ends on
+the thought-log printing simultaneously from both sides:
+`APEX-AI :: they search for us` / `DRAGON-AI :: something is out there`
+
+*Systems showcased: stealth, EMCON, multistatic radar, IRST doctrine, passive EO
+detection, satellite latency, adaptive camouflage, satellite God-view.*
+
+---
+
+### PHASE 2 — "FIRST BLOOD IS A LIE" (T+02:30 – 05:00)
+
+**[T+2:30]** APEX-AI opens with deception, not force: TALON-1 energizes its decoy
+emitter — three synthetic F/A-18 signatures bloom on Red's scopes, 40 km left of the
+true axis, flying a classic ingress profile. (Showcase: `◈ ELECTRONIC ATTACK —
+GHOST FLEET`.) Camera: on the Red tactical display, three clean amber diamonds appear;
+cut to the Director's schematic showing they are *one drone with a radio*.
+
+**[T+2:55]** DRAGON-AI does the thing that proves the enemy is not stupid: instead of
+committing, it runs kinematic verification. Forty seconds of analysis: the ghosts hold
+formation too perfectly; zero turbulence buffet in their radar flicker; emitter
+parameters constant to machine precision. Log:
+`DRAGON-AI :: GHOST ANALYSIS | buffet=0.00 drift=0.00 | P(synthetic)=0.87 | REJECT DECOY`
+`DRAGON-AI :: REVERSE BEARING TRACE → deception source sector 042°±6° | CONCENTRATE`
+
+**[T+3:30]** Red commits only TWO of the four CAP jets toward the ghosts (prudent probe),
+holds two back, and — masterstroke — orders Escort 1 to flood-illuminate the reverse
+bearing sector where the deception *must* originate. The hunter hunts the hunter.
+TALON-1's threat receivers scream; it drops chaff and dives for the sea.
+
+**[T+4:00]** Camera set-piece: the two probing J-35s reach the ghost coordinates and find
+*empty sky*. Cockpit POV: the pilot's helmet display shows three solid tracks that
+dissolve into noise. Subtitled radio (Dragon 2): *"雷达上是空的——什么都没有。"*
+("Radar's empty — nothing is here.") One second of total silence in the mix. Then every
+alarm on both sides fires at once.
+
+**[T+4:20]** The flood illumination finds its scratch: Escort 3's bistatic receiver
+catches a deflected UHF return — a 60% confidence stealth contact, 25 km error ellipse,
+drifting toward the group at Mach 1.6. DRAGON-AI does not hesitate. Log:
+`DRAGON-AI :: FLICKER CONTACT P=0.60 | decision: SALVO ON SUSPICION | HHQ-9B ×4 RIPPLE`
+
+**[T+4:35]** Four HHQ-9Bs erupt from Escort 1's VLS in golden-hour backlight — cold-gas
+ejection pops, then motor ignition, four white lances climbing. This is Phase 3's
+cliffhanger launch. End phase on missile-cam: rising through cloud, ocean far below.
+
+*Systems showcased: decoy synthesis, AI decoy discrimination, reverse localization,
+prudent commitment doctrine, bistatic detection, salvo-on-suspicion.*
+
+---
+
+### PHASE 3 — "THE SKY ANSWERS BACK" (T+05:00 – 08:00)
+
+**[T+5:00]** APEX-AI's probability tree visibly re-branches in the log — it expected the
+decoy to work (P=0.71) and is now under fire. Four SAMs inbound: two ballistic toward
+TALON-1's dive, two walking the error ellipse toward the main package. Log:
+`APEX-AI :: REPLAN | branch C-4 active | TALON-1 vertical dive + chaff curtain`
+`APEX-AI :: DEW DEFENSE ARM | shots budget 6 → reserve 4 for air battle`
+
+**[T+5:20]** TALON-1 survival sequence (15G showcase): a vertical power-dive from
+30,000 ft to wave-top, chaff blooms timed to the SAMs' terminal phase, last-second 12G
+jink at 400 ft. Missile 1 explodes in the chaff cloud; Missile 2 prox-fuses 200 m
+astern — shockwave ripples the sea; TALON-1 staggers, recovers, skims the swells
+ALIVE. (Camera: surface POV as the drone screams overhead at mast height.)
+
+**[T+5:40]** THE LASER'S FIRST KILL — the signature Phase 3 image. The two remaining
+HHQ-9Bs close on the package at Mach 4, 14 km out. APEX-1's spine-mounted emitter
+swivels; Slow-motion ramp: an almost-invisible blue-white beam lances out; Missile 3's
+radome blooms incandescent, seeker fries, it corkscrews into the sea; the beam walks to
+Missile 4 — mid-body burn-through — a fuel flash tears it in half at 9 km. Banner:
+`◈ SYSTEM SHOWCASE: DIRECTED ENERGY — POINT DEFENSE`. Log:
+`APEX-AI :: DEW ×2 expended | budget 4 | recharge T+90s`
+
+**[T+6:00]** APEX-AI's counterpunch is pure doctrine: while Red's sensors track their
+own outgoing missiles (a self-inflicted sensor bloom), TALON-2 and TALON-3 ripple
+SIX AIM-260s at the four-ship CAP — and the missiles fly a dogleg route AROUND the
+cumulonimbus wall so their active seekers switch on inside the CAP's blind side.
+(Schematic overlay: the curved missile paths hugging the storm edge. Banner:
+`◈ SYSTEM SHOWCASE: TERRAIN/WEATHER ROUTING`.)
+
+**[T+6:35]** CAP slaughter, but honest: Dragon 1 (ace-tier) sees the first seeker
+activation and calls the crank — all four jets beam and dive. Result: two J-35s
+(Dragons 2 & 3) die in fireballs at 120 km, killed mid-maneuver inside the no-escape
+zone. Dragon 1 and Dragon 4 survive by dragging two missiles to their energy floor —
+one AIM-260 falls harmlessly into the sea 8 km behind Dragon 1 (honest kinematics
+callout in log: `missile energy exhausted | miss`).
+
+**[T+7:10]** Red's instant riposte: Dragon 1, a genuine ace, uses the missiles' datalink
+emissions to back-trace the shooters' rough bearing, calls "fox three" cold, and both
+survivors ripple FOUR PL-15s down the bearing on pure probability. Camera: four
+launches from the surviving jets, their contrails corkscrewing as they maneuver.
+
+**[T+7:40]** The cost lands: the PL-15 salvo brackets TALON-2, which is caught
+mid-reposition with its bay open (RCS bloom — a rule the sim has stated and now
+enforces: weapon-bay-open = temporary stealth penalty). TALON-2 jams, beams, dumps
+chaff — kills one missile with geometry — but the second PL-15's AESA seeker burns
+through the jamming in terminal phase. TALON-2 explodes at 24,000 ft; debris rains
+into the sea in a long burning thread. FIRST BLUE LOSS. Music: Theme A loses its pulse
+for four seconds. Log:
+`APEX-AI :: TALON-2 LOST | bay-open RCS penalty | exchange accepted: 2×J-35 for 1 CCA | ledger updated`
+
+**[T+8:00]** Carrier deck erupts into motion — Phase 4 transition: DRAGON-AI surges the
+alert aircraft. Klaxons, deck crew scattering, catapult shuttles slamming forward.
+
+*Systems showcased: DEW defense, weather-routed missile tactics, no-escape-zone
+kinematics, home-on-jam back-trace, bay-open stealth penalty, first-loss economics.*
+
+---
+
+### PHASE 4 — "THE WALL AND THE ANVIL" (T+08:00 – 13:00) — THE CENTERPIECE DOGFIGHT
+
+**[T+8:00–8:30]** Catapult surge set-piece: six J-35s launched in 90 seconds — three
+EMALS tracks cycling, steam-less white flashes, each launch synced to a percussion hit.
+Dragon 7 ("LONG YA") launches last; cockpit POV over the bow into the dusk. Banner:
+`◈ SYSTEM SHOWCASE: EMALS SURGE LAUNCH`.
+
+**[T+8:45]** DRAGON-AI unveils its counter-ambush — the "Rotating Wall": Dragons 1, 4,
+5, 6 advance VISIBLE, radars on (deliberately loud), aggressive intercept profile,
+baiting Blue's fire-control solutions. Meanwhile Dragons 7, 8, 9, 10 go fully silent,
+dive to 200 ft, and swing wide behind cloud + horizon-masking to strike the Blue
+package's flank while it engages the bait. Log:
+`DRAGON-AI :: ROTATING WALL | loud element ×4 | silent element ×4 low | P(flank)=0.66`
+
+**[T+9:20]** APEX-AI assigns targets to the loud wall — then its sensor-fusion logic
+flags the anomaly. This is the intellectual high point of the battle; the log must
+carry it:
+`APEX-AI :: PATTERN GAP | enemy commits 4 of 8 with high aggression | aggression
+profile inconsistent with force ratio | hypothesis: MASKED ELEMENT | tasking TALON-1
+wide-area IR sweep`
+TALON-1's wide IR sweep finds them: four faint heat tracings at wave-top, 55 km out,
+contrail-free but engine-warm. The trap is seen BEFORE it springs — barely.
+
+**[T+9:50]** APEX-AI's answer is the cruelest move of the battle: it lets the flank
+element believe it is unseen, lets them close to 35 km, positions TALON-3/4/5 nose-away
+as if retreating — then executes the SNAP AMBUSH: all three drones execute simultaneous
+15G bat-turn reversals (banner: `◈ UNMANNED ENVELOPE — 15G REVERSAL`), and APEX-1's
+pre-laid AIM-260s, launched 40 seconds earlier and flying cold on datalink, go active
+all around the flank element at once. Dragons 8 and 9 die instantly, never having seen
+a shot fired. Dragon 10 survives 9 more seconds — kills one missile with a 9G notch —
+then dies to the second.
+
+**[T+10:30]** But LONG YA (Dragon 7) does not die. The ace jettisons his external tanks,
+goes to burner, and does something the sim flags as statistically anomalous: he flies
+THROUGH his own side's missile-exclusion cloud, using Red's own falling debris as
+sensor clutter, and emerges inside TALON-3's minimum range with a PL-10 already off the
+rail. TALON-3 eats the missile, loses a wing, and — unmanned, no ejection logic — its
+AI spends its last 4 seconds transmitting its full sensor buffer to APEX-1 before
+impact. Log: `TALON-3 :: FINAL UPLINK COMPLETE | die well`. (Silence. This is a drone,
+and the audience should feel it anyway.)
+
+**[T+11:00]** General melee — choreograph as three simultaneous duels with clear
+geography:
+- **Duel A:** APEX-1 vs. Dragons 1 & 4 (the loud-wall survivors). APEX-1 kills Dragon 4
+  with its last AIM-260, then Dragon 1 — the wily CAP lead — gets inside the F/X-27's
+  missile minimum range. CLOSEQUARTERS: APEX-1 unveils the OFFENSIVE LASER (banner:
+  `◈ DEW — OFFENSIVE MODE`): at 11 km the beam saws across Dragon 1's engine nozzle
+  housing; thermal bloom → turbine failure → fireball. (DEW budget now: 3 shots. Print
+  it.) 
+- **Duel B:** TALON-5 (strike drone, only 2 AAMs in defensive rails) vs. Dragons 5 & 6:
+  it survives by being unkillable-by-accident — wave-hugging so low that one pursuing
+  PL-15 fuzes on a wave-crest (sim honors radar-multipath clutter), then killing
+  Dragon 6 with a snapshot AIM-9X-class shot as the jet overshoots at 300 ft.
+- **Duel C:** Dragon 5 disengages smart (veteran-tier self-preservation logic: `P(win)
+  <0.15 → RTB attempt`) and runs for the carrier — TALON-5 runs him down 40 km short of
+  the deck and kills him with its last AAM. No one reaches home.
+
+**[T+12:20]** THE BRACKET — the battle's crisis. LONG YA, alone now, gets APEX-1 in a
+two-axis bracket with the last surviving veteran (Dragon 4's wingman logic transfers to
+him). Thought-log math must be explicit:
+`APEX-AI :: BRACKETED ×2 | DEW budget 3 | SRAAM 2 | P(survival)=0.34 | options:
+[run 0.41][fight 0.34][exchange: TALON-4 ram → 0.93]`
+APEX-AI chooses the exchange. TALON-4, 40 km away, burns its anti-ship weapons' worth
+of fuel in a full-power climb-intercept and COLLIDES with LONG YA's wingman at a
+combined closure of Mach 2.3. Direction: total silence for 3 seconds before impact;
+then a dual fireball that lights the cloud deck from inside; debris rains for 20
+seconds. Banner (small, quiet): `◈ SACRIFICIAL INTERCEPT — UNMANNED EXCHANGE LOGIC`.
+Log, in cold cyan: `APEX-AI :: TALON-4 EXPENDED | APEX-1 PRESERVED | exchange ratio
+acceptable` — and beneath it, in smaller text, a second line no machine needed to print:
+`APEX-AI :: …acknowledged.` (The audience decides what that means.)
+
+**[T+12:50]** LONG YA alone vs. APEX-1 + TALON-5. The ace fights beautifully for 20 more
+seconds — beats one SRAAM with a flare-and-jink so clean the sim flags it
+`P(survival of that shot)=0.08 — anomalous excellence` — but math is math. TALON-5's
+final AAM kills him at 13 km. His last transmission (subtitle, steady voice):
+*"告诉我母亲，大海记得。"* ("Tell my mother the sea remembers.") He was a machine-war
+antagonist; he dies as a man.
+
+**[T+13:00]** Sky-empty wide shot. Scorecard overlay: BLUE: APEX-1, TALON-1, TALON-5.
+RED: zero aircraft. The carrier is naked — but its missile ring is very much alive.
+
+*Systems showcased: masked flank trap, logical-gap detection, snap ambush, 15G unmanned
+reversals, laser offense, multipath wave-clutter missile failure, sacrificial ram,
+ace-tier NPC behavior, enemy self-preservation logic, emotional machine-death beats.*
+
+---
+
+### PHASE 5 — "THE FORTRESS ON THE SEA" (T+13:00 – 17:00)
+
+**[T+13:10]** DRAGON-AI, air wing annihilated, does not collapse — it contracts.
+FORTRESS posture: escorts close to 8 km ring, all radars to continuous (accepting
+emitter exposure — nothing left to hide behind), smoke generators seeding
+multispectral haze around the carrier, HQ-10s armed, CIWS to full autonomous. Log:
+`DRAGON-AI :: FORTRESS | ring Δ8 km | CIWS autonomous | smoke displacement | crew to
+DC stations`
+
+**[T+13:40]** APEX-AI plans the carrier kill with actuarial calm. Constraint ledger on
+screen: 2 hypersonics on APEX-1, 2 on TALON-5; laser at 3 shots; the ring can
+theoretically engage ~14 inbound tracks; therefore a single-axis attack fails
+(P=0.22) — a THREE-AXIS ±0.5 s saturation strike is required (P=0.81). Log:
+`APEX-AI :: SATURATION GEOMETRY | axes×3 | T-0 sync ±0.5 s | EW blackout window 20 s`
+
+**[T+14:20]** The setup shot: three elements diverging — TALON-1 climbing to standoff
+jamming altitude; TALON-5 dropping to 15 ft on the eastern axis, swells flashing past
+its belly camera; APEX-1 itself — the quarterback finally entering the arena — diving
+to wave-top on the OPPOSITE (western) axis, its first truly exposed move of the battle.
+Music: both themes now fully fused into one line.
+
+**[T+15:00]** T-MINUS 60: TALON-1 fires the cyber-EW spike — the carrier group's S-band
+arrays bloom with white noise and phantom contacts; fire-control quality collapses;
+20-second window (banner: `◈ ELECTRONIC ATTACK — FIRE-CONTROL SUPPRESSION`).
+
+**[T+15:30]** LAUNCH, three axes, ±0.5 s: TALON-5's two hypersonics from the east at
+15 ft; APEX-1's two from the west. Four Mach-4+ sea-skimmers converging on one hull.
+Missile-cam (second and final use): wave-tops blurring beneath, the carrier growing
+from a grey line to a wall of steel.
+
+**[T+15:40]** THE CIWS LAST STAND — the emotional surprise of Phase 5: blinded radar
+means nothing to the Type 1130s' independent EO mode. Optical trackers acquire the lead
+eastern missile at 4 km; all four mounts traverse and FIRE — 11,000 rpm each, tracers
+converging in solid streams, a wall of tungsten walking across the sea. At 3 km the
+lead missile takes a burst amidships and DETONATES — a kill so close the shockwave
+slaps the carrier's hull and shrapnel scars the flight deck (banner: `◈ CIWS —
+11,000 RPM LAST-DITCH KILL @ 3KM`). One second of hope for Red.
+
+**[T+15:46]** Then the other three arrive inside the same heartbeat:
+- **Hit 1** (TALON-5's second): island superstructure — the bridge tower folds into a
+  fireball; the phased-array faces peel away in sheets.
+- **Hit 2** (APEX-1's first): the waist catapult track — secondary detonation of
+  aviation fuel lines; a fire column rises 100 m into the dusk; burning fuel rivers
+  across the deck (damage model: cascading secondaries, per Section 14).
+- **Hit 3** (APEX-1's second): below the waterline at frame 112 — the sea-skimmer's
+  delayed-fuse penetrator detonates against the inner hull; the whole 85,000-ton ship
+  LIFTS visibly at the wound and settles wrong; list begins: 8°.
+
+**[T+16:10]** Damage Control AI's doomed heroism (60-second montage, near-wordless):
+automated bulkheads slamming, counter-flood pumps roaring, fire-suppression robots
+dragging hoses into the inferno, a deck crew pushing a burning J-35 hulk over the side.
+The list slows… 12°… 15°… holds at 17° for ten seconds of hope — then Hit 3's flooded
+machinery spaces win the arithmetic. 20°. 24°. DRAGON-AI's final command is the most
+human decision of the battle:
+`DRAGON-AI :: DC models converging | capsize P=0.94 within 11 min | ABANDON SHIP |
+preserve crew`
+Klaxons change tone; life rafts bloom orange along the hull; escorts risk the debris
+field to begin rescue. (This restraint and humanity is deliberate — design note:
+villains were never the point; two doctrines were.)
+
+**[T+17:00]** The capsize: underwater camera — the great hull rolls with impossible
+slowness into its own smoke; superstructure touches the sea; the island slides under;
+bubble-fields burst white across the frame. On the surface, silhouetted against the
+blood-orange sunset, the carrier's keel shows for one final second, then is gone.
+Silence. Then a single cello note.
+
+*Systems showcased: fortress doctrine, multispectral smoke, cyber-EW suppression,
+three-axis saturation geometry, CIWS autonomous EO mode, near-miss interception,
+penetrator delayed fusing, cascading damage model, damage-control AI, abandon-ship
+logic, capsize physics.*
+
+---
+
+### PHASE 6 — "SILVER OVER THE GRAVEYARD" (T+17:00 – 18:00)
+
+**[T+17:05]** APEX-1, TALON-1, TALON-5 reform at 40,000 ft. The fuel state, missile
+ledger, and DEW budget print one final time. APEX-1 passes over the oil slick and the
+orange life rafts at 3,000 ft — the only time in the battle we enter Blue's cockpit:
+the pilot's gloved hand is resting on the canopy rail; on the HUD, DRAGON-AI's rescue
+beacons blink amber below. The pilot's second and final line of the entire battle
+(quiet, to no one): *"…they fought well."* Then supercruise to the east — three
+contrail threads igniting pink in the last sunlight.
+
+**[T+17:40]** Battle Report screen (full format in Section 17).
+
+**[T+18:00]** Fade to black. Final card:
+*"THIS ENGAGEMENT WAS FOUGHT ENTIRELY BY ARTIFICIAL INTELLIGENCE ON BOTH SIDES.
+NO PLAYER INPUT WAS GIVEN — OR NEEDED."*
+
+---
+
+## SECTION 14 — DAMAGE, DESTRUCTION & SINKING MODELS
+
+1. **Aircraft kills have three flavors — vary them:** (a) catastrophic fireball
+   (fuel-air detonation — use sparingly, 3×); (b) structural breakup (wing/tail
+   separation, flat-spinning debris — default); (c) "zombie" kill (engine dead, jet
+   gliding, pilot ejects — use for at least 2 Red losses and reference the rescue
+   beacons later; it humanizes Red and pays off in Phase 6).
+2. **Ship damage is cumulative and systemic:** propulsion, sensors, aviation systems,
+   buoyancy — each tracked separately. The carrier dies by *buoyancy math*, not by
+   cinematic explosion count.
+3. **Secondary explosions cascade by proximity logic:** Hit 2 ignites fuel lines because
+   the sim tracks the catapult's fueling state. Print these causal chains in the log —
+   audiences love watching causality.
+4. **Capsize physics:** progressive flooding → list → loss of transverse stability at
+   ~24° → free-surface effect accelerates the roll. No explosion sinks the ship; water
+   does. This realism is a flex — subtitle it: *"Ships are not blown out of the sea.
+   They are opened to it."*
+5. **Debris persistence:** wreckage fields remain visible for the rest of the battle;
+   the Phase 6 flyby reuses them as geography.
+
+---
+
+## SECTION 15 — VOICE & RADIO SCRIPT (COMPLETE)
+
+*(Mandarin lines with English subtitles; Blue drones are silent; APEX pilot speaks
+twice total.)*
+
+- **[T+4:00] Dragon 2** (finding the ghost sector empty): *"雷达上是空的——什么都没有。"*
+  ("Radar's empty — nothing is here.")
+- **[T+8:45] Dragon 7 / LONG YA** (launching): *"龙牙，起飞。为了舰队。"* ("Dragon's Fang,
+  airborne. For the fleet.")
+- **[T+10:30] Dragon 7** (entering the debris cloud): *"借我们的亡魂隐蔽。"* ("I borrow
+  our dead for cover.")
+- **[T+12:20] APEX-1 PILOT** (first line — as the bracket closes, human realizing the
+  machine's math before the machine says it): *"…It's already decided, hasn't it."*
+- **[T+12:50] Dragon 7** (final transmission): *"告诉我母亲，大海记得。"* ("Tell my
+  mother the sea remembers.")
+- **[T+16:10] Carrier damage-control PA** (calm, automated Mandarin): *"全体人员，弃舰。
+  全体人员，弃舰。"* ("All hands, abandon ship. All hands, abandon ship.")
+- **[T+17:05] APEX-1 PILOT** (second/final line): *"…they fought well."*
+
+---
+
+## SECTION 16 — RANDOMIZATION & REPLAYABILITY VARIABLES
+
+The battle is NOT a fixed recording. Define the AI-vs-AI simulation as living logic so
+every viewing can diverge. Declare these branch points and their probability weights:
+
+1. **Decoy discrimination (Phase 2):** DRAGON-AI detects the ghosts at P=0.87 — on
+   ~13% of runs it takes the bait, and the battle opens with Red's CAP out of position
+   (Blue wins Phase 3 bloodlessly; the showcase instead emphasizes the decoy system's
+   success).
+2. **TALON-1 survival (Phase 3):** the SAM salvo kills it on ~20% of runs → Blue loses
+   its EW edge → Phase 5's saturation window shrinks to 8 s → one additional hypersonic
+   is intercepted → the carrier survives crippled (alternate ending A: "MISSION
+   PARTIAL").
+3. **LONG YA's bracket (Phase 4):** on ~8% of runs the ace's 0.08-probability luck
+   chains twice → APEX-1 is killed → TALON-1 assumes command (the declared failover
+   fires!) → drones complete the mission coldly and the final line is never spoken
+   (alternate ending B: "THE QUIET VICTORY" — no human voice in the entire film).
+4. **CIWS defense (Phase 5):** interception count varies 1–2 by run; on rare runs (4%)
+   the ring stops THREE of four missiles and the carrier limps away burning (alternate
+   ending C: "THE FORTRESS HOLDS" — Red tactical victory; Blue withdraws with honors).
+5. Each run's Battle Report must state which branch path occurred. The showcase's
+   promise to the viewer: *"You will never see the same battle twice."*
+
+---
+
+## SECTION 17 — BATTLE REPORT FORMAT (PRINT AT T+17:40)
+
+Full-screen after-action report, military-after-action aesthetic:

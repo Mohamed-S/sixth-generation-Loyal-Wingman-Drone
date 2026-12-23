@@ -22,7 +22,7 @@ export class Interceptors {
   constructor(private readonly world: World) {
     const level = world.level;
     this.reserve = level.reserve;
-    this.launchTimer = Math.min(12, level.launchInterval);
+    this.launchTimer = level.aiBattle ? 0.7 : Math.min(12, level.launchInterval);
     const player = world.player.plane.position;
     const carrier = world.ships.find((s) => s.classId === "carrier") ?? world.ships[0];
     for (let i = 0; i < level.airborne; i++) {
@@ -38,6 +38,11 @@ export class Interceptors {
     let n = 0;
     for (const p of this.planes) if (p.alive) n++;
     return n;
+  }
+
+  /** Total fighters spawned so far in this mission. */
+  get launchedCount() {
+    return this.serial;
   }
 
   /** True once no more fighters can ever appear. */
@@ -102,7 +107,18 @@ export class Interceptors {
       const heading = new Vector3(Math.sin(carrier.heading), 0, -Math.cos(carrier.heading));
       this.spawn(position, heading, "launch");
       world.events.emit("sfx", { name: "catapult", position });
-      world.events.emit("radio", { from: "OVERLORD", text: "Fighter launching from the carrier.", tone: "warn" });
+      if (level.aiBattle) {
+        const total = level.airborne + level.reserve;
+        if (this.serial === 1 || this.serial === 5 || this.serial === total) {
+          world.events.emit("radio", {
+            from: "OVERLORD",
+            text: this.serial === total ? `Fighter ${this.serial}/${total} airborne — full carrier wing up!` : `TIANLONG catapulting fighter ${this.serial}/${total}.`,
+            tone: "warn",
+          });
+        }
+      } else {
+        world.events.emit("radio", { from: "OVERLORD", text: "Fighter launching from the carrier.", tone: "warn" });
+      }
     } else {
       const p = world.player.plane.position;
       this.spawn(new Vector3(p.x + rand(-1500, 1500), rand(600, 1200), p.z - 4200), new Vector3(0, 0, 1), "attack");
@@ -138,14 +154,15 @@ export class Interceptors {
     p.setExhaust(p.state === "launch" || p.speed > 240 ? 4.5 : 1.8);
 
     if (p.state === "launch") {
-      p.speed = Math.min(235, p.speed + 52 * dt);
-      const climbing = p.speed > 105;
-      if (climbing) p.heading.y = Math.min(0.42, p.heading.y + dt * 0.3);
+      const boost = world.level.aiBattle ? 68 : 52;
+      p.speed = Math.min(245, p.speed + boost * dt);
+      const climbing = p.speed > (world.level.aiBattle ? 85 : 105);
+      if (climbing) p.heading.y = Math.min(0.45, p.heading.y + dt * 0.34);
       p.heading.normalize();
       p.velocity.copy(p.heading).multiplyScalar(p.speed);
       p.position.addScaledVector(p.velocity, dt);
       lookQuat(p.heading, p.quaternion);
-      if (p.position.y > 170) p.state = "attack";
+      if (p.position.y > (world.level.aiBattle ? 140 : 170)) p.state = "attack";
       return;
     }
 
@@ -161,6 +178,7 @@ export class Interceptors {
 
     // Without a fleet they are vectored by their own early warning; otherwise they need to find us.
     const aware =
+      !!world.level.aiBattle ||
       world.level.fleet.length === 0 ||
       world.alerted ||
       world.defense.status !== "hidden" ||

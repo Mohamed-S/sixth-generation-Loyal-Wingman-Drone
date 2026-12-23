@@ -55,7 +55,10 @@ export class Naval {
       const time = world.options.levelNumber;
       model.lights.visible = time > 0 && (world.level.timeOfDay === "night" || world.level.timeOfDay === "dusk");
       const wake = new Wake(this.wakeMaterial, cls.beam);
-      const ship = new Ship(classId, NAMES[classId][n % NAMES[classId].length], cls, health, zones, model, wake);
+      const namePool = world.level.phantomTide
+        ? { carrier: ["HAI FENG"], destroyer: ["ESCORT 1", "ESCORT 2"], frigate: ["ESCORT 3", "ESCORT 4"] }
+        : NAMES;
+      const ship = new Ship(classId, namePool[classId][n % namePool[classId].length], cls, health, zones, model, wake);
       ship.heading = heading;
       ship.speed = cls.speed;
       ship.samCooldown = rand(2, 7);
@@ -129,6 +132,8 @@ export class Naval {
           ship.wake.mesh.visible = false;
         }
       }
+      if (ship.customRoll !== null) roll = ship.customRoll;
+      if (ship.customHeave !== null) heave = ship.customHeave;
       ship.position.y = heave;
       ship.quaternion.setFromAxisAngle(UP, -ship.heading).multiply(this.attitude.setFromEuler(this.euler.set(pitch, 0, roll)));
       ship.updateZones();

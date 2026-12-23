@@ -93,8 +93,8 @@
     {
       "id": 3,
       "name": "Blind the Eyes",
-      "brief": "A picket line screens the carrier. Destroy the radar masts on two ships with anti-ship missiles or bombs.",
-      "radio": "Take out two picket radars. Blind them.",
+      "brief": "SEAD precision strike. A three-ship picket line guards the approaches. Lock and destroy the radar masts on two warships using anti-ship missiles or guided bombs while evading interceptors and point defense.",
+      "radio": "Picket line dead ahead, Wraith. Knock out two radar masts and blind their network.",
       "timeOfDay": "day",
       "fleet": [
         "destroyer",
@@ -126,8 +126,8 @@
     {
       "id": 4,
       "name": "Screen Breaker",
-      "brief": "Open a corridor to the carrier by sinking both escort frigates. Salvo your missiles to overwhelm point defenses.",
-      "radio": "Sink both frigates. Saturate their guns.",
+      "brief": "Anti-ship saturation strike at golden hour. Two escort frigates screen the carrier with close-in weapon systems. Coordinate your five Loyal Wingman drones to salvo missiles and sink both frigates to crack the corridor open.",
+      "radio": "Carrier screen ahead, Wraith. Sink both escort frigates — order wingmen in to saturate their guns.",
       "timeOfDay": "golden",
       "fleet": [
         "carrier",
@@ -162,8 +162,8 @@
     {
       "id": 5,
       "name": "Scramble",
-      "brief": "The carrier is launching everything. Crater the flight deck to stop the launches and thin out the fighters.",
-      "radio": "Deck is hot. Crater it and splash five.",
+      "brief": "Dusk dual-objective strike. The carrier TIANLONG is actively launching fighters from its flight deck. Crater the deck early to halt reserve launches, then shoot down six interceptors with your wingmen.",
+      "radio": "Dusk scramble, Wraith. Crater the flight deck to stop launches and splash six.",
       "timeOfDay": "dusk",
       "fleet": [
         "carrier",
@@ -202,8 +202,8 @@
     {
       "id": 6,
       "name": "Night Talon",
-      "brief": "Night strike. Cripple the carrier: destroy its radar, hangar and engines before the fleet can respond.",
-      "radio": "Lights out. Radar, hangar, engines. Go.",
+      "brief": "Covert night surgical strike. Slip past the escort screen in the dark and cripple the carrier TIANLONG by destroying three vital subsystems: its radar mast, hangar bay, and engines.",
+      "radio": "Lights out, Wraith. Hit the carrier's radar, hangar, and engines — leave her dead in the water.",
       "timeOfDay": "night",
       "fleet": [
         "carrier",
@@ -251,8 +251,8 @@
     {
       "id": 7,
       "name": "Final Strike",
-      "brief": "The whole group is at battle stations. Send the carrier TIANLONG to the bottom.",
-      "radio": "This is it, Wraith. Sink the Tianlong.",
+      "brief": "Full-scale dusk battle. The entire five-ship strike group is at battle stations with reserve fighters scrambling. Lead your five Loyal Wingman drones, break through the screen, and send the carrier TIANLONG to the bottom.",
+      "radio": "All stations, this is it. Break their screen and sink the Tianlong, Wraith.",
       "timeOfDay": "dusk",
       "fleet": [
         "carrier",

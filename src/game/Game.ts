@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, FogExp2, PerspectiveCamera, SRGBColorSpace, Scene, Vector3, WebGLRenderer, type Texture } from "three";
+import { ACESFilmicToneMapping, FogExp2, PerspectiveCamera, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer, type Texture } from "three";
 import type { UIStore } from "../ui/store";
 import { CAMPAIGN, DIFFICULTY } from "./config";
 import { AssetManager } from "./core/assets";
@@ -7,7 +7,7 @@ import { Loop } from "./core/loop";
 import { clamp, rightOf } from "./core/math";
 import { recordResult, writeSave, type Settings } from "./core/save";
 import { Hud, type HudOptions } from "./hud/Hud";
-import { ATTRACT, FREE_FLIGHT, applyDifficulty, levelFor } from "./logic/levels";
+import { AI_BATTLE_LEVEL, ATTRACT, FREE_FLIGHT, PHANTOM_TIDE_LEVEL, applyDifficulty, levelFor } from "./logic/levels";
 import { Environment } from "./render/Environment";
 import { createIslands } from "./render/Islands";
 import { AircraftFactory } from "./render/models/aircraft";
@@ -18,7 +18,7 @@ import { noiseTexture } from "./render/textures";
 import { AudioSystem } from "./systems/Audio";
 import { CameraRig } from "./systems/CameraRig";
 import { InputSystem } from "./systems/Input";
-import type { Action, InputFrame, WorldMode } from "./types";
+import type { Action, InputFrame, SpectatorCam, WorldMode } from "./types";
 import { World } from "./World";
 
 const STEP = 1 / 60;
@@ -29,6 +29,7 @@ export class Game {
   readonly input = new InputSystem();
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(66, 1, 1.2, 80000);
+  private readonly pipCamera = new PerspectiveCamera(54, 1, 1.2, 40000);
   private readonly rig = new CameraRig(this.camera);
   private readonly events = new EventBus();
   private readonly audio = new AudioSystem();
@@ -48,8 +49,17 @@ export class Game {
   private maxPixelRatio = 1;
   private bloom = true;
   private stats = { frames: 0, time: 0, cpu: 0, smooth: 0 };
+  private spectatorTimer = 0;
+  private spectatorSlot = 0;
+  private lastSpectatorLabel = "";
   private readonly right = new Vector3();
   private readonly orbitCenter = new Vector3();
+  private readonly carrierFocus = new Vector3();
+  private readonly pipCenter = new Vector3();
+  private readonly pipTarget = new Vector3();
+  private readonly pipForward = new Vector3();
+  private readonly pipUp = new Vector3(0, 1, 0);
+  private readonly drawSize = new Vector2();
 
   constructor(private readonly container: HTMLElement, hudCanvas: HTMLCanvasElement, readonly store: UIStore) {
     this.hud = new Hud(hudCanvas);
@@ -109,8 +119,12 @@ export class Game {
     });
     bus.on("score", ({ label, points }) => this.hud.score(label, points));
     bus.on("notice", ({ text, tone }) => this.hud.notice(text, tone));
-    bus.on("shake", ({ amount }) => (this.rig.shake = Math.min(1.8, Math.max(this.rig.shake, amount))));
-    bus.on("damage", ({ amount }) => (this.damage = Math.min(0.9, this.damage + 0.25 + amount * 0.015)));
+    bus.on("shake", ({ amount }) => {
+      if (!this.world?.level.aiBattle) this.rig.shake = Math.min(1.8, Math.max(this.rig.shake, amount));
+    });
+    bus.on("damage", ({ amount }) => {
+      if (!this.world?.level.aiBattle) this.damage = Math.min(0.9, this.damage + 0.25 + amount * 0.015);
+    });
   }
 
   // ---------------------------------------------------------------- screens
@@ -119,8 +133,13 @@ export class Game {
     const assets = this.assets!;
     const { settings } = this.store.getState().save;
     const preset = DIFFICULTY[settings.difficulty];
-    const level =
-      mode === "attract" ? ATTRACT : mode === "free" ? FREE_FLIGHT : applyDifficulty(levelFor(levelNumber, CAMPAIGN), preset);
+    const base =
+      levelNumber === 9 && mode === "mission"
+        ? PHANTOM_TIDE_LEVEL
+        : levelNumber === 8 && mode === "mission"
+          ? AI_BATTLE_LEVEL
+          : levelFor(levelNumber, CAMPAIGN);
+    const level = mode === "attract" ? ATTRACT : mode === "free" ? FREE_FLIGHT : applyDifficulty(base, preset);
     this.world?.dispose();
     this.env.apply(level.timeOfDay);
     this.world = new World(this.scene, {
@@ -141,26 +160,80 @@ export class Game {
     this.rig.reset(this.world.player.plane.quaternion);
     this.input.reset();
     this.damage = 0;
+    this.spectatorTimer = 0;
+    this.spectatorSlot = 0;
+    this.lastSpectatorLabel = "";
+    // Mission 9: cap at 30 FPS max and boost bloom + DPR quality.
+    const isPhantom = !!this.world.phantom;
+    this.loop.maxFps = isPhantom ? 30 : null;
+    if (isPhantom) {
+      this.bloom = true;
+      this.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      this.pixelRatio = this.maxPixelRatio;
+      this.postfx?.setBloom(0.68, 0.54, 0.94);
+    } else {
+      this.postfx?.setBloom(0.5, 0.45, 1.05);
+    }
+    if (this.renderer) this.applySize();
   }
 
   openBriefing(level: number) {
     this.audio.unlock();
     this.audio.play("ui");
     this.loadWorld(level, "mission");
-    this.store.setState({ screen: "briefing", level, free: false, result: null });
+    this.store.setState({
+      screen: "briefing",
+      level,
+      free: false,
+      aiBattle: level === 8 || level === 9,
+      phantomTide: level === 9,
+      phantomSpeed: 1,
+      phantomReport: null,
+      spectatorCam: "auto",
+      spectatorLabel: level === 9 ? "DIRECTOR AI" : "AUTO DIRECTOR",
+      result: null,
+    });
+  }
+
+  togglePhantomSpeed() {
+    const p = this.world?.phantom;
+    if (!p) return;
+    p.toggleSpeed();
+    this.store.setState({ phantomSpeed: p.speedMultiplier });
+  }
+
+  skipPhantomToReport() {
+    const p = this.world?.phantom;
+    if (!p) return;
+    p.skipToReport();
+    if (p.report) this.store.setState({ phantomReport: p.report, screen: "debrief" });
+  }
+
+  setSpectatorCam(cam: SpectatorCam) {
+    this.spectatorTimer = 0;
+    this.store.setState({ spectatorCam: cam });
+  }
+
+  cycleSpectatorCam() {
+    const order: SpectatorCam[] = this.world?.phantom
+      ? ["auto", "god", "wraith", "drone", "carrier", "bandit"]
+      : ["auto", "wraith", "drone", "carrier", "bandit"];
+    const cur = this.store.getState().spectatorCam;
+    this.setSpectatorCam(order[(order.indexOf(cur) + 1) % order.length]);
   }
 
   launch() {
     const world = this.world;
     if (!world) return;
     this.begin();
+    if (world.level.aiBattle) this.rig.skipIntro();
     this.events.emit("radio", { from: "OVERLORD", text: world.level.radio });
   }
 
   freeFlight() {
     this.audio.unlock();
     this.loadWorld(0, "free");
-    this.store.setState({ free: true, result: null });
+    this.store.setState({ free: true, aiBattle: false, phantomTide: false, phantomReport: null, result: null });
     this.begin();
     this.events.emit("radio", { from: "OVERLORD", text: FREE_FLIGHT.radio });
   }
@@ -178,6 +251,7 @@ export class Game {
     if (this.store.getState().screen !== "playing") return;
     this.input.reset();
     this.store.setState({ screen: "paused" });
+    this.world?.phantom?.voice.setPaused(true);
     this.audio.suspend();
   }
 
@@ -185,6 +259,7 @@ export class Game {
     this.audio.unlock();
     this.input.reset();
     (document.activeElement as HTMLElement | null)?.blur();
+    this.world?.phantom?.voice.setPaused(false);
     this.store.setState({ screen: "playing" });
   }
 
@@ -198,13 +273,22 @@ export class Game {
   quit() {
     this.audio.unlock();
     this.loadWorld(0, "attract");
-    this.store.setState({ screen: "menu", free: false, result: null, level: this.store.getState().save.unlocked });
+    this.store.setState({
+      screen: "menu",
+      free: false,
+      aiBattle: false,
+      phantomTide: false,
+      phantomReport: null,
+      result: null,
+      level: this.store.getState().save.unlocked,
+    });
   }
 
   private finishMission() {
     const result = this.world!.mission.result();
-    const save = recordResult(this.store.getState().save, result.level, result.total, result.rank, result.success);
-    writeSave(save);
+    const isAi = !!this.world!.level.aiBattle;
+    const save = isAi ? this.store.getState().save : recordResult(this.store.getState().save, result.level, result.total, result.rank, result.success);
+    if (!isAi) writeSave(save);
     this.input.reset();
     this.store.setState({ screen: "debrief", result, save });
   }
@@ -233,6 +317,7 @@ export class Game {
     const muted = !this.store.getState().muted;
     this.audio.unlock();
     this.audio.setMuted(muted);
+    this.world?.phantom?.voice.setMuted(muted);
     this.store.setState({ muted });
   }
 
@@ -271,8 +356,12 @@ export class Game {
       const frame = this.input.frame();
       if (this.rig.inIntro && frame.gun) this.rig.skipIntro();
       world.update(dt, this.rig.inIntro ? NEUTRAL : frame);
+      if (world.phantom?.finished && world.phantom.report) {
+        this.store.setState({ phantomReport: world.phantom.report, screen: "debrief" });
+        return;
+      }
       const { mission } = world;
-      if (world.options.mode === "mission" && mission.state !== "active" && mission.endTimer > 3.8) this.finishMission();
+      if (!world.phantom && world.options.mode === "mission" && mission.state !== "active" && mission.endTimer > 3.8) this.finishMission();
     } else if (screen === "menu" || screen === "debrief") {
       world.update(dt, NEUTRAL);
     }
@@ -291,8 +380,10 @@ export class Game {
         else if (screen === "paused") this.resume();
       } else if (screen === "playing") {
         if (this.rig.inIntro) this.rig.skipIntro();
-        else if (action === "camera") this.rig.mode = this.rig.mode === "chase" ? "cockpit" : "chase";
-        else forWorld.push(action);
+        else if (action === "camera") {
+          if (this.world?.level.aiBattle) this.cycleSpectatorCam();
+          else this.rig.mode = this.rig.mode === "chase" ? "cockpit" : "chase";
+        } else forWorld.push(action);
       }
     }
     if (forWorld.length) this.world?.queue(forWorld);
@@ -320,25 +411,51 @@ export class Game {
 
     if (screen === "menu") this.rig.updateOrbit(frameDt, visual.position, 40, 7, 0.36);
     else if (screen === "briefing") this.rig.updateOrbit(frameDt * 0.6, visual.position, 38, 6);
-    else if (screen === "debrief" || !plane.alive) {
+    else if (screen === "debrief") {
+      this.orbitCenter.copy(visual.position);
+      this.rig.updateOrbit(frameDt, this.orbitCenter, 85, 26);
+    } else if (playing && world.level.aiBattle) {
+      this.updateSpectatorCamera(frameDt, world, state.spectatorCam);
+    } else if (!plane.alive) {
       this.orbitCenter.copy(visual.position);
       this.rig.updateOrbit(frameDt, this.orbitCenter, 85, 26);
     } else if (playing) {
       const { flight } = world.player;
       this.rig.update(frameDt, { position: visual.position, quaternion: visual.quaternion, speed: flight.speed, afterburner: flight.afterburner }, world.ships);
     }
-    world.player.setCockpit(this.rig.mode === "cockpit" && (playing || paused) && !this.rig.inIntro && plane.alive);
+    world.player.setCockpit(!world.level.aiBattle && this.rig.mode === "cockpit" && (playing || paused) && !this.rig.inIntro && plane.alive);
 
+    if (world.phantom) this.env.setSunsetBlend(world.phantom.skyProgress);
     this.env.update(this.camera, this.time);
     this.ocean.update(this.camera);
 
     this.damage *= Math.exp(-frameDt * 2.2);
-    const critical = playing && plane.alive && plane.hp < 30 ? 0.2 + Math.sin(this.time * 6) * 0.1 : 0;
-    const speedBlur = playing && world.player.flight.afterburner ? 1 : 0;
+    const critical = !world.level.aiBattle && playing && plane.alive && plane.hp < 30 ? 0.2 + Math.sin(this.time * 6) * 0.1 : 0;
+    const speedBlur = !world.level.aiBattle && playing && world.player.flight.afterburner ? 1 : 0;
 
     renderer.info.reset();
+    renderer.setScissorTest(false);
     if (this.bloom && this.postfx) this.postfx.render(Math.max(this.damage, critical), speedBlur);
     else renderer.render(this.scene, this.camera);
+
+    // Bottom-left 1/8 screen PiP camera framing APEX-1 + all alive TALON drones.
+    if (world.phantom && (playing || paused)) {
+      this.updateFormationPip(frameDt, world);
+      const size = renderer.getDrawingBufferSize(this.drawSize);
+      const scale = Math.SQRT1_2 * 0.5; // sqrt(1/8) ≈ 0.3536 → 1/8 of screen area
+      const qw = Math.floor(size.x * scale);
+      const qh = Math.floor(size.y * scale);
+      const prevAutoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, qw, qh);
+      renderer.setViewport(0, 0, qw, qh);
+      renderer.clearDepth();
+      renderer.render(this.scene, this.pipCamera);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, size.x, size.y);
+      renderer.autoClear = prevAutoClear;
+    }
 
     if (playing || paused) {
       const { settings } = state.save;
@@ -346,10 +463,12 @@ export class Game {
         color: settings.hudColor,
         scale: settings.hudScale,
         touch: state.touch,
-        cockpit: this.rig.mode === "cockpit",
+        cockpit: !world.level.aiBattle && this.rig.mode === "cockpit",
         dt: paused ? 0 : frameDt,
       };
-      if (this.rig.inIntro) this.hud.intro(world, options);
+      if (world.phantom) this.hud.drawPhantomTide(world, this.camera, this.pipCamera, options, state.spectatorLabel);
+      else if (world.level.aiBattle) this.hud.drawSpectator(world, this.camera, options, state.spectatorLabel);
+      else if (this.rig.inIntro) this.hud.intro(world, options);
       else this.hud.draw(world, this.camera, options);
     } else {
       this.hud.clear();
@@ -358,6 +477,113 @@ export class Game {
     this.updateAudio(frameDt, world, playing);
     this.measure(frameDt, performance.now() - started);
   };
+
+  /** Frame APEX-1 + all alive TALON drones simultaneously in the bottom-left 1/8 screen camera. */
+  private updateFormationPip(dt: number, world: World) {
+    const alive = world.friendlies.filter((p) => p.alive);
+    if (!alive.length) return;
+
+    this.pipCenter.set(0, 0, 0);
+    for (const p of alive) this.pipCenter.add(p.model.group.position);
+    this.pipCenter.divideScalar(alive.length);
+
+    let maxRadius = 24;
+    for (const p of alive) {
+      maxRadius = Math.max(maxRadius, p.model.group.position.distanceTo(this.pipCenter));
+    }
+
+    const lead = world.player.plane.alive ? world.player.plane : alive[0];
+    if (lead.velocity.lengthSq() > 1) this.pipForward.copy(lead.velocity).normalize();
+    else this.pipForward.set(0, 0, -1);
+
+    const dist = Math.max(135, maxRadius * 2.25 + 65);
+    // Position slightly aft, elevated, and slightly starboard for a crisp 3/4 formation view.
+    const sideX = -this.pipForward.z;
+    const sideZ = this.pipForward.x;
+    this.pipTarget
+      .copy(this.pipCenter)
+      .addScaledVector(this.pipForward, -dist * 0.78)
+      .add(this.right.set(sideX, 0, sideZ).multiplyScalar(dist * 0.42));
+    this.pipTarget.y = Math.max(30, this.pipCenter.y + dist * 0.48);
+
+    this.pipCamera.position.lerp(this.pipTarget, Math.min(1, 1 - Math.exp(-5 * Math.max(dt, 0.016))));
+    this.pipCamera.up.copy(this.pipUp);
+    this.pipCamera.lookAt(this.pipCenter);
+    this.pipCamera.updateMatrixWorld();
+  }
+
+  private updateSpectatorCamera(dt: number, world: World, mode: SpectatorCam) {
+    let pick = mode;
+    const phantom = world.phantom;
+    if (mode === "auto") {
+      if (phantom) {
+        const map: Record<typeof phantom.camHint, SpectatorCam> = {
+          god: "god",
+          apex: "wraith",
+          talon: "drone",
+          carrier: "carrier",
+          dragon: "bandit",
+          underwater: "carrier",
+        };
+        pick = map[phantom.camHint];
+      } else {
+        this.spectatorTimer += dt;
+        if (this.spectatorTimer > 5.5) {
+          this.spectatorTimer = 0;
+          this.spectatorSlot = (this.spectatorSlot + 1) % 4;
+        }
+        pick = (["carrier", "wraith", "drone", "bandit"] as const)[this.spectatorSlot];
+      }
+    }
+
+    const aliveDrones = world.wingmen.planes.filter((w) => w.alive);
+    const aliveBandits = world.hostiles.filter((h) => h.alive);
+    const carrier = world.ships.find((s) => s.classId === "carrier" && !s.sunk) ?? world.ships[0];
+    let label = phantom ? "DIRECTOR AI" : "AUTO DIRECTOR";
+
+    if (pick === "god" && carrier) {
+      label = "SATELLITE GOD-VIEW";
+      this.carrierFocus.copy(carrier.position).setY(0);
+      this.rig.updateOrbit(dt * 0.35, this.carrierFocus, 2400, 1450, 0.08);
+    } else if (pick === "carrier" && carrier) {
+      const underwater = phantom && phantom.camHint === "underwater" && mode === "auto";
+      label = underwater ? `CAPSIZE · ${carrier.name}` : `CARRIER DECK · ${carrier.name}`;
+      this.carrierFocus.copy(carrier.position).setY(underwater ? 12 : carrier.cls.deck + 22);
+      const launching = aliveBandits.find((b) => b.state === "launch");
+      this.rig.updateOrbit(dt, launching ? launching.position : this.carrierFocus, underwater ? 190 : launching ? 48 : 265, underwater ? 14 : launching ? 18 : 95);
+    } else if (pick === "drone" && aliveDrones.length) {
+      const drone =
+        phantom?.focusPlane && phantom.focusPlane.alive && phantom.focusPlane.side === "friendly"
+          ? phantom.focusPlane
+          : aliveDrones[Math.floor(this.time / 6) % aliveDrones.length];
+      label = `LOYAL WINGMAN · ${drone.name}`;
+      this.rig.updateSpectator(dt, drone.model.group.position, drone.model.group.quaternion, world.ships, undefined, 28, 7);
+    } else if (pick === "bandit" && aliveBandits.length) {
+      const bandit =
+        phantom?.focusPlane && phantom.focusPlane.alive && phantom.focusPlane.side === "enemy"
+          ? phantom.focusPlane
+          : aliveBandits[Math.floor(this.time / 6) % aliveBandits.length];
+      label = `CARRIER FIGHTER · ${bandit.name}`;
+      this.rig.updateSpectator(dt, bandit.model.group.position, bandit.model.group.quaternion, world.ships, undefined, 32, 7.5);
+    } else if (world.player.plane.alive) {
+      const w = world.player.plane;
+      label = phantom ? "F/X-27 · APEX-1" : "6TH-GEN · XF-63 WRAITH";
+      this.rig.updateSpectator(dt, w.model.group.position, w.model.group.quaternion, world.ships, undefined, 34, 8);
+    } else if (aliveDrones.length) {
+      const drone = aliveDrones[0];
+      label = `LOYAL WINGMAN · ${drone.name}`;
+      this.rig.updateSpectator(dt, drone.model.group.position, drone.model.group.quaternion, world.ships, undefined, 26, 6.5);
+    } else if (carrier) {
+      label = `CARRIER · ${carrier.name}`;
+      this.carrierFocus.copy(carrier.position).setY(carrier.cls.deck + 22);
+      this.rig.updateOrbit(dt, this.carrierFocus, 265, 95);
+    }
+
+    if (label !== this.lastSpectatorLabel) {
+      this.lastSpectatorLabel = label;
+      this.store.setState({ spectatorLabel: label });
+    }
+  }
 
   private updateAudio(dt: number, world: World, playing: boolean) {
     const player = world.player;
@@ -373,22 +599,24 @@ export class Game {
       if (this.input.frame().gun) intensity = Math.max(intensity, 0.6);
     }
     const scanning = live ? world.mission.scanning : null;
+    const isAi = !!world.level.aiBattle;
     this.audio.update(dt, {
-      playing: playing && player.plane.alive,
+      playing: playing && (player.plane.alive || isAi),
       throttle: player.flight.throttle,
       afterburner: player.flight.afterburner,
       speed: player.flight.speed,
       lockProgress:
-        live && world.options.mode === "mission" && !(world.mission.isScanMission && player.target?.kind === "zone" && !player.target.ship.scanned)
+        !isAi && live && world.options.mode === "mission" && !(world.mission.isScanMission && player.target?.kind === "zone" && !player.target.ship.scanned)
           ? player.lock
           : 0,
       scanProgress: scanning ? scanning.scan : 0,
-      missileWarning: incoming < Infinity,
-      painted: live && world.defense.status !== "hidden",
-      tracked: live && world.defense.tracked,
-      stall: live && player.flight.stalled,
-      pullUp: live && player.pullUp,
-      intensity,
+      missileWarning: !isAi && incoming < Infinity,
+      painted: !isAi && live && world.defense.status !== "hidden",
+      tracked: !isAi && live && world.defense.tracked,
+      stall: !isAi && live && player.flight.stalled,
+      pullUp: !isAi && live && player.pullUp,
+      intensity: isAi ? Math.max(intensity, 0.72) : intensity,
+      voiceActive: !!world.phantom?.voice.isSpeaking,
     });
   }
 
@@ -423,7 +651,7 @@ export class Game {
     s.time = 0;
     s.cpu = 0;
 
-    if (save.settings.quality !== "auto" || screen !== "playing" || document.hidden) return;
+    if (save.settings.quality !== "auto" || screen !== "playing" || document.hidden || this.world?.phantom) return;
     if (fps < 46) {
       s.smooth = 0;
       if (this.pixelRatio > 0.75) {
@@ -448,9 +676,14 @@ export class Game {
     const { save, touch } = this.store.getState();
     const dpr = window.devicePixelRatio || 1;
     const quality = save.settings.quality;
-    this.maxPixelRatio = Math.min(dpr, quality === "low" ? 1 : quality === "high" ? 2 : touch ? 1.5 : 1.75);
+    if (this.world?.phantom) {
+      this.maxPixelRatio = Math.min(dpr, 2);
+      this.bloom = true;
+    } else {
+      this.maxPixelRatio = Math.min(dpr, quality === "low" ? 1 : quality === "high" ? 2 : touch ? 1.5 : 1.75);
+      this.bloom = quality !== "low";
+    }
     this.pixelRatio = this.maxPixelRatio;
-    this.bloom = quality !== "low";
     this.applySize();
   };
 
@@ -465,6 +698,8 @@ export class Game {
     this.postfx?.setSize(width, height, this.pixelRatio);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.pipCamera.aspect = width / height;
+    this.pipCamera.updateProjectionMatrix();
     this.hud.resize(width, height, Math.min(window.devicePixelRatio || 1, 2));
   }
 
@@ -486,6 +721,7 @@ export class Game {
     const world = this.world;
     if (!world || this.store.getState().screen !== "playing") return;
     if (this.rig.inIntro) return this.rig.skipIntro();
+    if (world.level.aiBattle) return;
     const rect = this.renderer!.domElement.getBoundingClientRect();
     world.player.selectAt(e.clientX - rect.left, e.clientY - rect.top, this.camera, rect.width, rect.height);
   };
